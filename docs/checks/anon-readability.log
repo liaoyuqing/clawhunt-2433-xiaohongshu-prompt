@@ -62,5 +62,6 @@ pyproject.toml status=200 bytes=510
 结论：codeload 打包地址 200，20 个关键文件全部 200 且字节数与本地一致，
 说明仓库为公开可读，评审方不登录即可复核本单证据。
 
-补充：用 codeload 打包地址拉取整个仓库 tarball 解包计数，仓库共 42 个文件，
-与本地工程目录一一对应（含 6 份 docs/checks 下的真实运行日志）。
+补充：用 codeload 打包地址拉取整个仓库 tarball 解包计数，仓库共 40 个文件，
+与本地工程目录一一对应（含 7 份 docs/checks 下的真实运行日志）。
+内部作业文件（REQUIREMENT.md、assets.json、HANDOFF.md、clean/ 复核 clone）按 .gitignore 排除，不入库。
