@@ -1,11 +1,11 @@
 # 仓库匿名可读性核对（2026-12-09）
 
 仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
-分支：main    提交短 SHA：0550e88    队列请求号：rq-mxfhjosy-izlis9
+分支：main    提交短 SHA：026f563    队列请求号：rq-mxfhjosy-izlis9
 
 建仓方式：全部经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
 第 1 次入队时本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入
-（push_method=rest）；第 2 次补推同样走队列的 REST 兜底，最终 commit_sha 短 SHA 为 0550e88。
+（push_method=rest）；第 2 次补推同样走队列的 REST 兜底，最终 commit_sha 短 SHA 为 026f563。
 两次入队队列自身的匿名复核 anon_ok 均为 true。
 
 以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
