@@ -1,0 +1,35 @@
+# 仓库匿名可读性核对（2026-12-09）
+
+仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
+分支：main    提交短 SHA：3b5e83f
+建仓方式：repo-queue 队列（rq-mxfhjosy-izlis9），git push 因网络不可达失败后由队列的
+Git Data API 兜底写入，push_method=rest；队列自身的匿名复核 anon_ok=true。
+
+以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
+
+```text
+codeload status=200
+README.md status=200 bytes=6817
+prompts/ops/copy_xiaohongshu/v1.md status=200 bytes=3538
+configs/hashtag_pool.yaml status=200 bytes=1004
+app/prompts/loader.py status=200 bytes=23648
+app/prompts/postcheck.py status=200 bytes=23541
+app/services/gateway.py status=200 bytes=9120
+samples/outputs/s01.json status=200 bytes=4542
+samples/outputs/s02.json status=200 bytes=4491
+samples/outputs/s03.json status=200 bytes=4540
+docs/AC3-HOOK-MANUAL-CHECK.md status=200 bytes=1526
+docs/WRITING-RULES.md status=200 bytes=3671
+docs/checks/loader-check.log status=200 bytes=368
+docs/checks/postcheck.log status=200 bytes=2006
+docs/checks/ac-evidence.log status=200 bytes=5390
+docs/checks/pytest.log status=200 bytes=510
+tests/test_ac2_postcheck.py status=200 bytes=6013
+tests/test_ac4_no_url.py status=200 bytes=2270
+scripts/replay_samples.py status=200 bytes=4246
+requirements.txt status=200 bytes=41
+pyproject.toml status=200 bytes=510
+```
+
+结论：codeload 打包地址 200，20 个关键文件全部 200 且字节数与本地一致，
+说明仓库为公开可读，评审方不登录即可复核本单证据。
