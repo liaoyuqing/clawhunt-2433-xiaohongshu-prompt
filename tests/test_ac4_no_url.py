@@ -20,6 +20,11 @@ URL_SAMPLES = [
     "www.example.com",
     "example.com/activity",
     "xhslink.com/abc",
+    # 后缀不在任何白名单里，靠结构式兜底命中
+    "example.zz",
+    "sub.example.museum",
+    "a.b.c.io",
+    "xxexample.zz/abc",
 ]
 
 
@@ -71,3 +76,37 @@ def test_url_detector_catches_common_forms():
     assert rules.find_urls("见 www.b.com 谢谢")
     assert rules.find_urls("邮箱 me@d.example.com 谢谢")
     assert rules.find_urls("没有链接") == []
+
+
+# ---------------------------------------------------------------------------
+# 结构式判定：不依赖 TLD 白名单，靠「点分标签 + 纯字母后缀」+ 扩展名排除表
+# ---------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["example.zz", "sub.example.museum", "a.b.c.io", "见 xxexample.zz/abc 谢谢"],
+)
+def test_structural_detector_catches_non_whitelisted_domains(text):
+    """任意 2 位以上字母后缀都算域名，不再依赖后缀白名单。"""
+    assert rules.find_urls(text)
+
+
+@pytest.mark.parametrize(
+    "text", ["v1.md", "app.py", "3.5", "1.2.3", "README.md", "docs/checks/postcheck.log"]
+)
+def test_structural_detector_skips_file_names_and_versions(text):
+    """文件名与版本号不能被当成域名，否则正常的路径引用会被误报。"""
+    assert rules.find_urls(text) == []
+
+
+def test_domain_embedded_in_long_token_is_caught():
+    """域名嵌在更长的串里也要被抓到，不能只匹配整词。"""
+    hits = rules.find_urls("活动页xxexample.zz/abc")
+    assert hits and "xxexample.zz/abc" in hits[0]
+
+
+def test_structural_detector_is_not_whitelist_driven():
+    """随便一个不存在的后缀也要命中——证明判定是结构式的，不是查表。"""
+    for suffix in ("qqq", "zzz", "xyzw"):
+        assert rules.find_urls(f"host.{suffix}"), suffix

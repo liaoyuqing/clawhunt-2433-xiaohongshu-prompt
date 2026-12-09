@@ -33,6 +33,15 @@ def _emoji_count(text: str) -> int:
     return len(EMOJI_PATTERN.findall(text))
 
 
+def _count_tests(pytest_log: str, filename: str, keyword: str | None = None) -> int:
+    """从 pytest -v 日志里数某个测试文件的用例数（可按用例名关键字过滤）。"""
+    pattern = re.compile(rf"^{re.escape(filename)}::(\S+)\s")
+    names = [m.group(1) for m in (pattern.match(line) for line in pytest_log.splitlines()) if m]
+    if keyword is None:
+        return len(names)
+    return len([n for n in names if keyword in n])
+
+
 def _point_count(body: str) -> int:
     blocks = re.split(r"\n\s*\n", body)
     return len([b for b in blocks if b.strip()])
@@ -77,6 +86,16 @@ def main(argv: list[str] | None = None) -> int:
     )
     queue_ids = " ; ".join(o["review_queue_id"] for o in outputs)
     ruff_state = "All checks passed" if "All checks passed" in ruff_log else "见日志"
+
+    render_log = _read("render-prompt.log")
+    rendered = re.findall(r"渲染后字符=(\d+)", render_log)
+    rendered_chars = " / ".join(rendered) if rendered else "?"
+    ac2_reverse = _count_tests(pytest_log, "tests/test_ac2_postcheck.py", "reverse")
+    ac4_reverse = _count_tests(pytest_log, "tests/test_ac4_no_url.py", "reverse") + _count_tests(
+        pytest_log, "tests/test_ac4_no_url.py", "structural"
+    )
+    ac2_reverse_str = f"{ac2_reverse} 个反向对照用例全部按预期报错"
+    ac4_reverse_str = f"{ac4_reverse} 个反向对照用例全部按预期报错"
 
     table = [
         [
@@ -186,10 +205,10 @@ def main(argv: list[str] | None = None) -> int:
         ],
         [
             "AC2",
-            "反向对照：标题超 20 字/数量不足/钩子重复/池外标签/标签过少/emoji 超限/"
+            "反向对照：标题超 20 字/数量不足/钩子重复/池外标签/emoji 超限/"
             "正文过短/分点过多/配图含 logo/人像/缺结尾引导/效果承诺/自造金额/状态非草稿",
             "每条都必须报错",
-            "15 个反向对照用例全部按预期报错",
+            ac2_reverse_str,
             "tests/test_ac2_postcheck.py",
         ],
         [
@@ -229,10 +248,17 @@ def main(argv: list[str] | None = None) -> int:
         ],
         [
             "AC4",
-            "反向对照：5 种 URL 形态 + 引流话术",
+            "反向对照：9 种 URL 形态（含未列入任何白名单的后缀）+ 引流话术 + 结构式漏判",
             "每条都必须报错",
-            "6 个反向对照用例全部按预期报错",
+            ac4_reverse_str,
             "tests/test_ac4_no_url.py",
+        ],
+        [
+            "工程",
+            "模板渲染后的提示词（槽位已替换）",
+            "3 份，残留槽位 0",
+            "3 份，渲染后字符 " + rendered_chars + "，残留槽位 0",
+            "docs/checks/render-prompt.log",
         ],
         [
             "工程",

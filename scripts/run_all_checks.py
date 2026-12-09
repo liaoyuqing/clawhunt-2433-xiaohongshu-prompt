@@ -44,9 +44,10 @@ def main(argv: list[str] | None = None) -> int:
     python = sys.executable
     steps = [
         ("AC1 模板加载器校验", [python, "-m", "app.prompts.loader", "--check"], "loader-check.log"),
+        ("渲染提示词落盘", [python, "scripts/render_prompt.py"], "render-prompt.log"),
         ("重放样例", [python, "scripts/replay_samples.py"], "replay.log"),
         ("AC2/AC4 后置检查器", [python, "-m", "app.prompts.postcheck"], "postcheck.log"),
-        ("pytest", [python, "-m", "pytest", "-v", "--no-header"], "pytest.log"),
+        ("pytest", [python, "-m", "pytest", "-v", "--no-header", "-o", "addopts="], "pytest.log"),
         ("ruff", [python, "-m", "ruff", "check", "."], "ruff.log"),
     ]
 

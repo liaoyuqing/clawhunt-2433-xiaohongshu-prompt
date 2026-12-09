@@ -20,14 +20,15 @@
 | AC2 | 配图建议条数 | 3-6 | 5 / 5 / 5 | docs/checks/postcheck.log |
 | AC2 | 草稿等级 / 状态 | L2 / draft_pending_review | L2 / draft_pending_review ; L2 / draft_pending_review ; L2 / draft_pending_review | docs/checks/postcheck.log |
 | AC2 | 复核队列编号（桩网关） | 每组一个稳定编号 | rq-9dd08ea3461c205f ; rq-c8adb6559e0a6315 ; rq-3ffa441822a33b1a | samples/outputs/*.json |
-| AC2 | 反向对照：标题超 20 字/数量不足/钩子重复/池外标签/标签过少/emoji 超限/正文过短/分点过多/配图含 logo/人像/缺结尾引导/效果承诺/自造金额/状态非草稿 | 每条都必须报错 | 15 个反向对照用例全部按预期报错 | tests/test_ac2_postcheck.py |
+| AC2 | 反向对照：标题超 20 字/数量不足/钩子重复/池外标签/emoji 超限/正文过短/分点过多/配图含 logo/人像/缺结尾引导/效果承诺/自造金额/状态非草稿 | 每条都必须报错 | 17 个反向对照用例全部按预期报错 | tests/test_ac2_postcheck.py |
 | AC3 | 标题钩子类型覆盖 | 每组样例 提问式/数字式/场景式 各 1 个 | 9 个标题，question 3 / number 3 / scene 3 | docs/AC3-HOOK-MANUAL-CHECK.md |
 | AC3 | 每个标题的字面证据 | 提问标点/数字/场景词可识别 | 9/9 命中 | tests/test_ac3_hook_coverage.py |
 | AC3 | 人工核对表与样例同步 | 表里出现的标题文本与样例一致 | 一致（缺一即测试失败） | tests/test_ac3_hook_coverage.py |
 | AC4 | 3 组样例全文 URL 数 | 0 | 0 | docs/checks/postcheck.log |
 | AC4 | 引流话术（链接/二维码/扫码等） | 0 | 0 | docs/checks/postcheck.log |
-| AC4 | 反向对照：5 种 URL 形态 + 引流话术 | 每条都必须报错 | 6 个反向对照用例全部按预期报错 | tests/test_ac4_no_url.py |
-| 工程 | pytest 用例数 | 全绿 | 99 passed / collected 99，耗时 0.36s | docs/checks/pytest.log |
+| AC4 | 反向对照：9 种 URL 形态（含未列入任何白名单的后缀）+ 引流话术 + 结构式漏判 | 每条都必须报错 | 22 个反向对照用例全部按预期报错 | tests/test_ac4_no_url.py |
+| 工程 | 模板渲染后的提示词（槽位已替换） | 3 份，残留槽位 0 | 3 份，渲染后字符 1831 / 1817 / 1836，残留槽位 0 | docs/checks/render-prompt.log |
+| 工程 | pytest 用例数 | 全绿 | 115 passed / collected 115，耗时 0.30s | docs/checks/pytest.log |
 | 工程 | ruff 静态检查 | All checks passed | All checks passed | docs/checks/ruff.log |
 | 工程 | 一键重放样例 | 退出码 0，3 组输出可复现 | 退出码 0 | docs/checks/replay.log |
 
@@ -96,12 +97,12 @@ OK 模板校验通过: prompts/ops/copy_xiaohongshu/v1.md
 ## 附：pytest 输出尾部（docs/checks/pytest.log 原文）
 
 ```text
-tests\test_ac2_postcheck.py ............................................ [ 55%]
-.....                                                                    [ 60%]
-tests\test_ac3_hook_coverage.py .........................                [ 85%]
-tests\test_ac4_no_url.py ..............                                  [100%]
+tests/test_ac4_no_url.py::test_structural_detector_skips_file_names_and_versions[README.md] PASSED [ 97%]
+tests/test_ac4_no_url.py::test_structural_detector_skips_file_names_and_versions[docs/checks/postcheck.log] PASSED [ 98%]
+tests/test_ac4_no_url.py::test_domain_embedded_in_long_token_is_caught PASSED [ 99%]
+tests/test_ac4_no_url.py::test_structural_detector_is_not_whitelist_driven PASSED [100%]
 
-============================= 99 passed in 0.36s ==============================
+============================= 115 passed in 0.30s =============================
 ```
 
 ## 附：ruff 输出（docs/checks/ruff.log 原文）

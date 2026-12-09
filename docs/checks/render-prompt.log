@@ -1,0 +1,4 @@
+s01 槽位=9 渲染后字符=1831 残留槽位=0 -> docs/checks/rendered-prompt-s01.log
+s02 槽位=9 渲染后字符=1817 残留槽位=0 -> docs/checks/rendered-prompt-s02.log
+s03 槽位=9 渲染后字符=1836 残留槽位=0 -> docs/checks/rendered-prompt-s03.log
+汇总: 渲染 3 份，残留槽位 0

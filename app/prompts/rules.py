@@ -148,30 +148,52 @@ LINK_INSTRUCTION_TERMS: tuple[str, ...] = (
     "主页链接",
 )
 
-#: URL 形态。域名后缀表取常见公开后缀，避免把业务编号误判成域名。
-_URL_PATTERNS: tuple[re.Pattern[str], ...] = (
-    re.compile(r"(?i)(?:https?|ftp|file|ws|wss|sftp)://"),
-    re.compile(r"(?i)\bwww\.[a-z0-9-]+(?:\.[a-z0-9-]+)+"),
-    re.compile(
-        r"(?i)\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\."
-        r"(?:com|cn|net|org|io|co|me|app|dev|top|xyz|club|site|link|shop|"
-        r"store|vip|tech|info|online|space|pro|biz|gov|edu)(?:/\S*)?\b"
-    ),
-    re.compile(r"(?i)\bxhslink\.com\b"),
-    re.compile(r"(?i)\b[a-z0-9-]+\.(?:cn|com|net|org)(?:/\S*)?"),
+#: 文件扩展名：形似域名、实为文件名的后缀，命中即不算 URL。
+#: 加这张表是为了让「结构式兜底」敢放开后缀——不靠白名单，靠排除法。
+_FILE_EXTENSIONS: frozenset[str] = frozenset({
+    "md", "py", "json", "yaml", "yml", "txt", "log", "toml", "lock", "cfg",
+    "ini", "html", "css", "js", "ts", "png", "jpg", "jpeg", "svg", "csv",
+})
+
+#: 协议式：出现协议前缀即算 URL（最强特征）。
+_URL_PROTOCOL = re.compile(r"(?i)(?:https?|ftp|file|ws|wss|sftp)://")
+
+#: www 前缀式。
+_URL_WWW = re.compile(r"(?i)\bwww\.[a-z0-9-]+(?:\.[a-z0-9-]+)+")
+
+#: 结构式兜底：任意 2 位以上字母后缀都算域名，**不依赖后缀白名单**。
+#: 域名 = 点分标签 + 纯字母后缀；可选端口与路径。
+_URL_STRUCT = re.compile(
+    r"(?i)(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}(?::\d+)?(?:/\S*)?"
 )
+
+_URL_PATTERNS: tuple[re.Pattern[str], ...] = (_URL_PROTOCOL, _URL_WWW, _URL_STRUCT)
+
+
+def _looks_like_file_name(fragment: str) -> bool:
+    """判断命中的片段是不是「文件名」而不是域名（如 v1.md / app.py / 3.5）。"""
+    host = fragment.split("/", 1)[0].split(":", 1)[0].lower()
+    if "." not in host:
+        return False
+    return host.rsplit(".", 1)[1] in _FILE_EXTENSIONS
 
 
 def find_urls(text: str) -> list[str]:
-    """返回文本中命中的 URL 片段（去重、保持出现顺序）。"""
+    """返回文本中命中的 URL 片段（去重、保持出现顺序）。
+
+    两条腿：协议式 / www 式无条件命中；结构式命中后还要过一遍扩展名排除表，
+    避免把 v1.md、app.py 这类文件名当成域名。
+    """
     hits: list[str] = []
     for pattern in _URL_PATTERNS:
         for match in pattern.finditer(text):
             frag = match.group(0).strip()
-            if frag and frag not in hits:
-                hits.append(frag)
+            if not frag or frag in hits:
+                continue
+            if pattern is _URL_STRUCT and _looks_like_file_name(frag):
+                continue
+            hits.append(frag)
     return hits
-
 
 def find_link_instructions(text: str) -> list[str]:
     """返回文本中命中的引流话术（链接、二维码等）。"""
