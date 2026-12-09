@@ -19,6 +19,20 @@
 （仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
   推送本身会生成新的提交号，故此处不固定写死 SHA。）
 
+建仓与每一次补推都经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
+本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入（push_method=rest），
+队列自身的匿名复核 anon_ok=true。
+
+以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
+
+```text
+# 仓库匿名可读性核对（2026-12-09）
+
+仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
+分支：main　队列请求号：rq-mxfhjosy-izlis9
+（仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
+  推送本身会生成新的提交号，故此处不固定写死 SHA。）
+
 建仓方式：全部经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
 第 1 次入队时本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入
 （push_method=rest）；第 2 次补推同样走队列的 REST 兜底，最终 commit_sha 由队列返回，已记入交付正文。
@@ -45,15 +59,7 @@ app/prompts/loader.py status=200 bytes=23648
 app/prompts/postcheck.py status=200 bytes=23541
 app/services/gateway.py status=200 bytes=9120
 samples/outputs/s01.json status=200 bytes=4542
-samples/outputs/s02.json status=200 bytes=4491
-samples/outputs/s03.json status=200 bytes=4540
-docs/AC3-HOOK-MANUAL-CHECK.md status=200 bytes=1526
-docs/WRITING-RULES.md status=200 bytes=3671
-docs/checks/loader-check.log status=200 bytes=368
-docs/checks/postcheck.log status=200 bytes=2006
-docs/checks/ac-evidence.log status=200 bytes=5390
-docs/checks/pytest.log status=200 bytes=510
-tests/test_ac2_postcheck.py statu
+samples/outputs/s02.json 
 === assets ===
 [
   {
