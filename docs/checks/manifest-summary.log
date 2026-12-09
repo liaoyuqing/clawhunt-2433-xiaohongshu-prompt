@@ -14,11 +14,11 @@ configs/hashtag_pool.yaml	1946	dad6b3e3771614eb
 docs/AC3-HOOK-MANUAL-CHECK.md	3876	3f5a7e28d2c30efb
 docs/WRITING-RULES.md	9562	fb28c633a795080b
 docs/checks/ac-evidence-build.log	75	9f205cd71498d1d9
-docs/checks/ac-evidence.log	8170	088603042927e7b2
-docs/checks/anon-readability.log	3633	8ae22cf563010c45
+docs/checks/ac-evidence.log	8170	f68a1d2d774db337
+docs/checks/anon-readability.log	1998	b78ca2f6d7eb5fab
 docs/checks/loader-check.log	466	a844437f5783b4f2
 docs/checks/postcheck.log	3291	33a2abe9de4b0699
-docs/checks/pytest.log	11207	cd93ddca44945ce1
+docs/checks/pytest.log	11207	85002cf3ada48e40
 docs/checks/render-prompt.log	306	c73d68de2ac2544f
 docs/checks/rendered-prompt-s01.log	3979	927d9c16856d05fd
 docs/checks/rendered-prompt-s02.log	3944	ae2639dac918391b

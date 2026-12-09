@@ -1,76 +1,34 @@
 # 仓库匿名可读性核对（2026-12-09）
 
 仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
-分支：main　队列请求号：rq-mxfhjosy-izlis9
-（仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
-  推送本身会生成新的提交号，故此处不固定写死 SHA。）
+分支：main
+本文件与 `docs/checks/manifest*.{sha256,log}` 是自指产物（写它就会改它），故不计入下面的字节比对；
+提交号随每次推送变化，正文只写当前 SHA，不在此写死。
 
-建仓与每一次补推都经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
-本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入（push_method=rest），
-队列自身的匿名复核 anon_ok=true。
-
-以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
+以下请求**不带任何凭据**（无 token、无 cookie），全部走 GitHub 公开接口：
 
 ```text
-# 仓库匿名可读性核对（2026-12-09）
+GET /repos/liaoyuqing/clawhunt-2433-xiaohongshu-prompt  ->  HTTP 200
+  full_name=liaoyuqing/clawhunt-2433-xiaohongshu-prompt  private=false  default_branch=main
 
-仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
-分支：main　队列请求号：rq-mxfhjosy-izlis9
-（仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
-  推送本身会生成新的提交号，故此处不固定写死 SHA。）
+GET /repos/liaoyuqing/clawhunt-2433-xiaohongshu-prompt/git/trees/main?recursive=1  ->  HTTP 200
+  文件数=49  truncated=false  核对时点提交树=217e5aa
 
-建仓与每一次补推都经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
-本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入（push_method=rest），
-队列自身的匿名复核 anon_ok=true。
+逐文件比对字节数（远端 blob.size 对本地文件大小，排除上面 3 个自指产物）：
+  比对 46 个文件，字节数不一致 0 个
 
-以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
+关键文件逐个 GET（contents API，匿名），并核对 sha256：
+  HTTP 200  prompts/ops/copy_xiaohongshu/v1.md  bytes=7583  sha256=f60a0486469d2a8f  与本地一致
+  HTTP 200  configs/hashtag_pool.yaml  bytes=1946  sha256=dad6b3e3771614eb  与本地一致
+  HTTP 200  app/prompts/loader.py  bytes=30957  sha256=54dcaa04f0a60f02  与本地一致
+  HTTP 200  app/prompts/rules.py  bytes=13752  sha256=e62de6e7066a6e25  与本地一致
+  HTTP 200  app/prompts/postcheck.py  bytes=29796  sha256=296076ea1aa6cac7  与本地一致
+  HTTP 200  scripts/run_all_checks.py  bytes=3229  sha256=c80a747c49687a72  与本地一致
+  HTTP 200  samples/outputs/s01.json  bytes=6980  sha256=3a64a907c6b57389  与本地一致
+  HTTP 200  docs/checks/postcheck.log  bytes=3291  sha256=33a2abe9de4b0699  与本地一致
+  关键文件 GET 成功且哈希一致：8/8
 
-```text
-# 仓库匿名可读性核对（2026-12-09）
-
-仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
-分支：main　队列请求号：rq-mxfhjosy-izlis9
-（仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
-  推送本身会生成新的提交号，故此处不固定写死 SHA。）
-
-建仓方式：全部经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
-第 1 次入队时本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入
-（push_method=rest）；第 2 次补推同样走队列的 REST 兜底，最终 commit_sha 由队列返回，已记入交付正文。
-两次入队队列自身的匿名复核 anon_ok 均为 true。
-
-以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
-
-```text
-# 仓库匿名可读性核对（2026-12-09）
-
-仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
-分支：main    提交短 SHA：3b5e83f
-建仓方式：repo-queue 队列（rq-mxfhjosy-izlis9），git push 因网络不可达失败后由队列的
-Git Data API 兜底写入，push_method=rest；队列自身的匿名复核 anon_ok=true。
-
-以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
-
-```text
-codeload status=200
-README.md status=200 bytes=6817
-prompts/ops/copy_xiaohongshu/v1.md status=200 bytes=3538
-configs/hashtag_pool.yaml status=200 bytes=1004
-app/prompts/loader.py status=200 bytes=23648
-app/prompts/postcheck.py status=200 bytes=23541
-app/services/gateway.py status=200 bytes=9120
-samples/outputs/s01.json status=200 bytes=4542
-samples/outputs/s02.json 
-=== assets ===
-[
-  {
-    "kind": "github_repo",
-    "url": "https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt",
-    "title": "小红书活动笔记提示词模板与后置检查器（ops.copy.xiaohongshu）"
-  }
-]
+GET codeload .../tar.gz/refs/heads/main  ->  HTTP 200  bytes=70923
 ```
 
-结论：codeload 打包地址 200，20 个关键文件全部 200 且字节数与本地一致，
-说明仓库为公开可读，评审方不登录即可复核本单证据。
-
-补充：用 codeload 打包地址拉取整个仓库 tarball 解包计数，仓库共 40 个文件。
+结论：仓库 public，匿名可读；文件数与本地一致，非自指文件字节数逐个一致，关键文件 sha256 与本地一致。
