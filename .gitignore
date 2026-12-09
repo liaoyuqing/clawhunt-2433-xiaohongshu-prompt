@@ -1,0 +1,15 @@
+# 依赖与虚拟环境
+.venv/
+venv/
+node_modules/
+.cache/
+
+# Python 缓存
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+
+# 本地临时文件
+*.log.tmp

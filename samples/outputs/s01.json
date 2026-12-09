@@ -1,0 +1,186 @@
+{
+  "sample_id": "S01",
+  "input": {
+    "sample_id": "S01",
+    "note": "虚构样例一：会员空间联合专场分享会（虚构企业名「星野智能科技」）",
+    "activity_name": "会员空间联合专场分享会",
+    "activity_date": "2026-12-18",
+    "venue": "会员空间三层共享路演厅",
+    "audience": "会员企业代表",
+    "highlights": [
+      "新客首单转化路径拆解",
+      "会员画像分层运营方法",
+      "同行案例复盘"
+    ],
+    "fee_text": "会员专享免费，需提前报名",
+    "activity_keywords": [
+      "#会员空间",
+      "#渠道合作",
+      "#会员增长"
+    ]
+  },
+  "request_id": "ae8adc0a925abf53357c26a7aba751907bad69c7da252ef43de92a271ef3de10",
+  "review_queue_id": "rq-9dd08ea3461c205f",
+  "provider": "stub://local",
+  "model": "stub-writer-v1",
+  "stub": true,
+  "rendered_prompt_chars": 1831,
+  "draft": {
+    "sample_id": "S01",
+    "activity_name": "会员空间联合专场分享会",
+    "title_candidates": [
+      {
+        "index": 1,
+        "hook": "question",
+        "text": "联合专场分享会怎么报名？流程一次讲清"
+      },
+      {
+        "index": 2,
+        "hook": "number",
+        "text": "3个环节讲清联合专场分享会"
+      },
+      {
+        "index": 3,
+        "hook": "scene",
+        "text": "下班后来活动现场还能聊什么"
+      }
+    ],
+    "body": "联合专场分享会这次想聊的不只是场地。会员企业代表最常问的几件事，我们在2026-12-18用一场分享讲透。场地只是起点，真正想解决的是各家在同一张桌子上怎么把需求说清楚、把资源接上。👋\n\n**活动怎么安排**\n会员空间三层共享路演厅开放，动线按「签到-开场-主题分享-自由交流」走，座位与设备提前布置好，到了直接坐下就能听。签到台会发一份纸质议程，想先看议程的可以在签到时取一份。\n\n**分享环节**\n1. 新客首单转化路径拆解\n2. 会员画像分层运营方法\n3. 同行案例复盘\n每段只讲能落地的做法，讲完留出提问时间，问题当场收集、当场回答。📌没有上台的环节也欢迎在自由交流时单独聊，顺序按现场情况调整。\n\n**费用说明**\n会员专享免费，需提前报名。费用以活动页面展示为准，不在笔记里做任何额外计算。\n\n**报名方式**\n现场名额按报名顺序排，来之前可以在小程序里看一眼场次安排，方便的话把想聊的问题也先写下来，现场直接对着聊。通过官方小程序搜索报名。",
+    "hashtags": [
+      "#会员空间",
+      "#渠道合作",
+      "#会员增长",
+      "#商务会员空间",
+      "#会员空间平台",
+      "#会员企业服务"
+    ],
+    "image_suggestions": [
+      "会员空间三层共享路演厅全景：签到台与主屏，镜头从入口缓慢扫过",
+      "分享现场：主讲人站在白板前讲要点，画面只拍背影与板书",
+      "自由交流：几位参与者在沙发区看资料并交谈",
+      "桌面特写：资料摊开在桌面，笔与笔记本摆放整齐",
+      "互动区：围绕「新客首单转化路径拆解」的现场讨论"
+    ],
+    "fee_text": "会员专享免费，需提前报名",
+    "review_level": "L2",
+    "status": "draft_pending_review"
+  },
+  "check": {
+    "subject": "S01",
+    "ok": true,
+    "checks": [
+      {
+        "id": "AC2-title-count",
+        "ok": true,
+        "msg": "标题候选 3 个, 与约束一致",
+        "detail": {
+          "count": 3,
+          "expected": 3
+        }
+      },
+      {
+        "id": "AC2-title-length",
+        "ok": true,
+        "msg": "3 个标题长度分别为 [18, 13, 13], 均 <= 20",
+        "detail": {
+          "lengths": [
+            18,
+            13,
+            13
+          ],
+          "max": 20
+        }
+      },
+      {
+        "id": "AC3-hook-coverage",
+        "ok": true,
+        "msg": "三种钩子类型各出现一次: 提问式, 数字式, 场景式",
+        "detail": {
+          "declared": [
+            "question",
+            "number",
+            "scene"
+          ]
+        }
+      },
+      {
+        "id": "body-length",
+        "ok": true,
+        "msg": "正文 409 字, 落在 300-800 字区间",
+        "detail": {
+          "chars": 409
+        }
+      },
+      {
+        "id": "body-points",
+        "ok": true,
+        "msg": "正文 5 个分点, 每点 <= 133 字",
+        "detail": {
+          "points": 5,
+          "cap": 133
+        }
+      },
+      {
+        "id": "emoji-limit",
+        "ok": true,
+        "msg": "全文 emoji 2 个, 不超过上限 8 个",
+        "detail": {
+          "count": 2
+        }
+      },
+      {
+        "id": "hashtag-source",
+        "ok": true,
+        "msg": "6 个标签全部来自标签池或活动关键词",
+        "detail": {
+          "count": 6
+        }
+      },
+      {
+        "id": "image-forbidden-terms",
+        "ok": true,
+        "msg": "5 条配图建议未出现企业标识或人像相关表述",
+        "detail": {
+          "count": 5
+        }
+      },
+      {
+        "id": "closing-cta",
+        "ok": true,
+        "msg": "正文含结尾引导「通过官方小程序搜索报名」",
+        "detail": {
+          "required": "通过官方小程序搜索报名"
+        }
+      },
+      {
+        "id": "AC4-no-url",
+        "ok": true,
+        "msg": "全文未出现 URL 或引流话术"
+      },
+      {
+        "id": "no-effect-promise",
+        "ok": true,
+        "msg": "未出现「保证对接成功」一类效果承诺"
+      },
+      {
+        "id": "fee-verbatim",
+        "ok": true,
+        "msg": "费用仅原样引用 fee_text, 未出现其它金额表达",
+        "detail": {
+          "fee_text": "会员专享免费，需提前报名"
+        }
+      },
+      {
+        "id": "review-level",
+        "ok": true,
+        "msg": "输出为 L2 草稿, 状态 draft_pending_review, 不直接对外发送",
+        "detail": {
+          "level": "L2",
+          "status": "draft_pending_review"
+        }
+      }
+    ],
+    "errors": [],
+    "error_count": 0
+  }
+}

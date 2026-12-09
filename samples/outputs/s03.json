@@ -1,0 +1,186 @@
+{
+  "sample_id": "S03",
+  "input": {
+    "sample_id": "S03",
+    "note": "虚构样例三：跨区域供需对接沙龙（虚构企业名「澜屿材料」）",
+    "activity_name": "会员空间跨区域供需对接沙龙",
+    "activity_date": "2027-01-08",
+    "venue": "会员空间一层开放交流区",
+    "audience": "会员企业商务与供应链同事",
+    "highlights": [
+      "两地需求清单对齐",
+      "供应商资质核验要点",
+      "洽谈现场动线安排"
+    ],
+    "fee_text": "免费参与，名额有限",
+    "activity_keywords": [
+      "#供需对接",
+      "#线下交流",
+      "#资源对接会"
+    ]
+  },
+  "request_id": "f92222a6690aac6e0311094fe2434431545837b491b50e3d5d892b826cdb648d",
+  "review_queue_id": "rq-3ffa441822a33b1a",
+  "provider": "stub://local",
+  "model": "stub-writer-v1",
+  "stub": true,
+  "rendered_prompt_chars": 1836,
+  "draft": {
+    "sample_id": "S03",
+    "activity_name": "会员空间跨区域供需对接沙龙",
+    "title_candidates": [
+      {
+        "index": 1,
+        "hook": "question",
+        "text": "跨区域供需对接怎么报名？流程一次讲清"
+      },
+      {
+        "index": 2,
+        "hook": "number",
+        "text": "3个环节讲清跨区域供需对接"
+      },
+      {
+        "index": 3,
+        "hook": "scene",
+        "text": "下班后来活动现场还能聊什么"
+      }
+    ],
+    "body": "跨区域供需对接这次想聊的不只是场地。会员企业商务与供应链同事最常问的几件事，我们在2027-01-08用一场分享讲透。场地只是起点，真正想解决的是各家在同一张桌子上怎么把需求说清楚、把资源接上。👋\n\n**活动怎么安排**\n会员空间一层开放交流区开放，动线按「签到-开场-主题分享-自由交流」走，座位与设备提前布置好，到了直接坐下就能听。签到台会发一份纸质议程，想先看议程的可以在签到时取一份。\n\n**分享环节**\n1. 两地需求清单对齐\n2. 供应商资质核验要点\n3. 洽谈现场动线安排\n每段只讲能落地的做法，讲完留出提问时间，问题当场收集、当场回答。📌没有上台的环节也欢迎在自由交流时单独聊，顺序按现场情况调整。\n\n**费用说明**\n免费参与，名额有限。费用以活动页面展示为准，不在笔记里做任何额外计算。\n\n**报名方式**\n现场名额按报名顺序排，来之前可以在小程序里看一眼场次安排，方便的话把想聊的问题也先写下来，现场直接对着聊。通过官方小程序搜索报名。",
+    "hashtags": [
+      "#供需对接",
+      "#线下交流",
+      "#资源对接会",
+      "#商务会员空间",
+      "#会员空间平台",
+      "#会员企业服务"
+    ],
+    "image_suggestions": [
+      "会员空间一层开放交流区全景：签到台与主屏，镜头从入口缓慢扫过",
+      "分享现场：主讲人站在白板前讲要点，画面只拍背影与板书",
+      "自由交流：几位参与者在沙发区看资料并交谈",
+      "桌面特写：资料摊开在桌面，笔与笔记本摆放整齐",
+      "互动区：围绕「两地需求清单对齐」的现场讨论"
+    ],
+    "fee_text": "免费参与，名额有限",
+    "review_level": "L2",
+    "status": "draft_pending_review"
+  },
+  "check": {
+    "subject": "S03",
+    "ok": true,
+    "checks": [
+      {
+        "id": "AC2-title-count",
+        "ok": true,
+        "msg": "标题候选 3 个, 与约束一致",
+        "detail": {
+          "count": 3,
+          "expected": 3
+        }
+      },
+      {
+        "id": "AC2-title-length",
+        "ok": true,
+        "msg": "3 个标题长度分别为 [18, 13, 13], 均 <= 20",
+        "detail": {
+          "lengths": [
+            18,
+            13,
+            13
+          ],
+          "max": 20
+        }
+      },
+      {
+        "id": "AC3-hook-coverage",
+        "ok": true,
+        "msg": "三种钩子类型各出现一次: 提问式, 数字式, 场景式",
+        "detail": {
+          "declared": [
+            "question",
+            "number",
+            "scene"
+          ]
+        }
+      },
+      {
+        "id": "body-length",
+        "ok": true,
+        "msg": "正文 411 字, 落在 300-800 字区间",
+        "detail": {
+          "chars": 411
+        }
+      },
+      {
+        "id": "body-points",
+        "ok": true,
+        "msg": "正文 5 个分点, 每点 <= 133 字",
+        "detail": {
+          "points": 5,
+          "cap": 133
+        }
+      },
+      {
+        "id": "emoji-limit",
+        "ok": true,
+        "msg": "全文 emoji 2 个, 不超过上限 8 个",
+        "detail": {
+          "count": 2
+        }
+      },
+      {
+        "id": "hashtag-source",
+        "ok": true,
+        "msg": "6 个标签全部来自标签池或活动关键词",
+        "detail": {
+          "count": 6
+        }
+      },
+      {
+        "id": "image-forbidden-terms",
+        "ok": true,
+        "msg": "5 条配图建议未出现企业标识或人像相关表述",
+        "detail": {
+          "count": 5
+        }
+      },
+      {
+        "id": "closing-cta",
+        "ok": true,
+        "msg": "正文含结尾引导「通过官方小程序搜索报名」",
+        "detail": {
+          "required": "通过官方小程序搜索报名"
+        }
+      },
+      {
+        "id": "AC4-no-url",
+        "ok": true,
+        "msg": "全文未出现 URL 或引流话术"
+      },
+      {
+        "id": "no-effect-promise",
+        "ok": true,
+        "msg": "未出现「保证对接成功」一类效果承诺"
+      },
+      {
+        "id": "fee-verbatim",
+        "ok": true,
+        "msg": "费用仅原样引用 fee_text, 未出现其它金额表达",
+        "detail": {
+          "fee_text": "免费参与，名额有限"
+        }
+      },
+      {
+        "id": "review-level",
+        "ok": true,
+        "msg": "输出为 L2 草稿, 状态 draft_pending_review, 不直接对外发送",
+        "detail": {
+          "level": "L2",
+          "status": "draft_pending_review"
+        }
+      }
+    ],
+    "errors": [],
+    "error_count": 0
+  }
+}

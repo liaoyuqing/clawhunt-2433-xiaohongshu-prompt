@@ -1,0 +1,49 @@
+PASS S01 -> s01.json (errors=0, 队列 rq-9dd08ea3461c205f)
+[S01] PASS
+  OK  AC2-title-count: 标题候选 3 个, 与约束一致
+  OK  AC2-title-length: 3 个标题长度分别为 [18, 13, 13], 均 <= 20
+  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  body-length: 正文 409 字, 落在 300-800 字区间
+  OK  body-points: 正文 5 个分点, 每点 <= 133 字
+  OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
+  OK  hashtag-source: 6 个标签全部来自标签池或活动关键词
+  OK  image-forbidden-terms: 5 条配图建议未出现企业标识或人像相关表述
+  OK  closing-cta: 正文含结尾引导「通过官方小程序搜索报名」
+  OK  AC4-no-url: 全文未出现 URL 或引流话术
+  OK  no-effect-promise: 未出现「保证对接成功」一类效果承诺
+  OK  fee-verbatim: 费用仅原样引用 fee_text, 未出现其它金额表达
+  OK  review-level: 输出为 L2 草稿, 状态 draft_pending_review, 不直接对外发送
+  -> checks=13 errors=0
+PASS S02 -> s02.json (errors=0, 队列 rq-c8adb6559e0a6315)
+[S02] PASS
+  OK  AC2-title-count: 标题候选 3 个, 与约束一致
+  OK  AC2-title-length: 3 个标题长度分别为 [17, 12, 13], 均 <= 20
+  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  body-length: 正文 401 字, 落在 300-800 字区间
+  OK  body-points: 正文 5 个分点, 每点 <= 133 字
+  OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
+  OK  hashtag-source: 6 个标签全部来自标签池或活动关键词
+  OK  image-forbidden-terms: 5 条配图建议未出现企业标识或人像相关表述
+  OK  closing-cta: 正文含结尾引导「通过官方小程序搜索报名」
+  OK  AC4-no-url: 全文未出现 URL 或引流话术
+  OK  no-effect-promise: 未出现「保证对接成功」一类效果承诺
+  OK  fee-verbatim: 费用仅原样引用 fee_text, 未出现其它金额表达
+  OK  review-level: 输出为 L2 草稿, 状态 draft_pending_review, 不直接对外发送
+  -> checks=13 errors=0
+PASS S03 -> s03.json (errors=0, 队列 rq-3ffa441822a33b1a)
+[S03] PASS
+  OK  AC2-title-count: 标题候选 3 个, 与约束一致
+  OK  AC2-title-length: 3 个标题长度分别为 [18, 13, 13], 均 <= 20
+  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  body-length: 正文 411 字, 落在 300-800 字区间
+  OK  body-points: 正文 5 个分点, 每点 <= 133 字
+  OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
+  OK  hashtag-source: 6 个标签全部来自标签池或活动关键词
+  OK  image-forbidden-terms: 5 条配图建议未出现企业标识或人像相关表述
+  OK  closing-cta: 正文含结尾引导「通过官方小程序搜索报名」
+  OK  AC4-no-url: 全文未出现 URL 或引流话术
+  OK  no-effect-promise: 未出现「保证对接成功」一类效果承诺
+  OK  fee-verbatim: 费用仅原样引用 fee_text, 未出现其它金额表达
+  OK  review-level: 输出为 L2 草稿, 状态 draft_pending_review, 不直接对外发送
+  -> checks=13 errors=0
+汇总: samples=3 failed=0

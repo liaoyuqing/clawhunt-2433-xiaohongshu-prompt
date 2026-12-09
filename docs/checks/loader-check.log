@@ -1,0 +1,5 @@
+OK 模板校验通过: prompts/ops/copy_xiaohongshu/v1.md
+   feature_code: ops.copy.xiaohongshu   version: v1
+   输入槽位 7 个: activity_name, activity_date, venue, audience, highlights, fee_text, activity_keywords
+   必填槽位: activity_name, activity_date, venue, audience, highlights
+   约束: 标题 3 个/<= 20 字; 正文 300-800 字/3-6 分点; emoji <= 8; 标签 5-10; 配图 3-6; 结尾引导「通过官方小程序搜索报名」; 等级 L2
