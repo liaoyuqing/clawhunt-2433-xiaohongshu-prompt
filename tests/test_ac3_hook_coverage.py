@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import copy
 import dataclasses
+import re
 
 import pytest
 
@@ -183,3 +184,27 @@ def test_manual_check_table_lists_every_title(persisted_outputs, project_root):
     for payload in persisted_outputs:
         for candidate in payload["draft"]["title_candidates"]:
             assert candidate["text"] in table, candidate["text"]
+
+
+def test_numeral_pattern_allows_whitespace_between_digit_and_unit(hook_spec):
+    """中文数字与量词之间允许空白：`三 个环节` 必须判为数字式。
+
+    回归用：模板里 numeral_pattern 的 `\\s*` 曾被误写成 `s*`，
+    带空格的写法命中不到、带字母 s 的怪串反而误命中。
+    """
+    assert rules.classify_hook("三 个环节讲清联合专场", hook_spec) == ["number"]
+    assert rules.classify_hook("十 位分享人现场答疑", hook_spec) == ["number"]
+
+
+def test_numeral_pattern_does_not_match_stray_letter_s(hook_spec):
+    """`s*` 误命中回归：字母 s 不是量词分隔符，`三ss个环节` 不得判为数字式。"""
+    assert rules.classify_hook("三ss个环节", hook_spec) == []
+    assert rules.classify_hook("五sss个专场", hook_spec) == []
+
+
+def test_numeral_pattern_regex_uses_backslash_escape(hook_spec):
+    """模板里的分隔符必须是 `\\s`，不能是裸 `s`——裸 s 会既漏判又误判。"""
+    rule = next(r for r in hook_spec if r.name == "number")
+    re.compile(rule.numeral_pattern)
+    assert "\\s" in rule.numeral_pattern
+    assert not re.search(r"[^\\]s\*", rule.numeral_pattern)

@@ -32,7 +32,7 @@
 | 类型 | 模板判据（`constraints.hook_types`） | priority |
 | --- | --- | --- |
 | 提问式 question | `ends_with: [？, ?]` 或 `marks: [怎么, 如何, 为什么, 哪些, 是什么, …]` | 1 |
-| 数字式 number | `leading_digits: true` 或 `numeral_pattern`（中文数字 + 量词） | 2 |
+| 数字式 number | `leading_digits: true` 或 `numeral_pattern`（中文数字 + 量词，中间允许空白） | 2 |
 | 场景式 scene | `marks: [下班后, 周末, 午后, 午休, 通勤, 第一次, 刚开始, …]` | 3 |
 
 判定链路是**模板定义 → 机器分类 → 标签对账**：

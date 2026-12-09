@@ -22,7 +22,7 @@
 | 钩子类型 | 模板里的判据 | priority | 本次样例命中的字面证据 |
 | --- | --- | --- | --- |
 | 提问式 question | `ends_with: [？, ?]` 或 `marks: [怎么, 如何, 为什么, …]` | 1 | 标题 1 均含「怎么」，其中「怎么报名？」也命中问号收尾 |
-| 数字式 number | `leading_digits: true` 或 `numeral_pattern`（中文数字+量词） | 2 | 标题 2 均以阿拉伯数字「3」开头 |
+| 数字式 number | `leading_digits: true` 或 `numeral_pattern`（中文数字+量词，中间允许空白） | 2 | 标题 2 均以阿拉伯数字「3」开头 |
 | 场景式 scene | `marks: [下班后, 周末, 午后, 午休, 通勤, …]` | 3 | 标题 3 均含「下班后」 |
 
 优先级 question > number > scene：一个标题若同时命中多种，`classify_hook()` 返回全部命中，
