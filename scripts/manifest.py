@@ -4,10 +4,12 @@
     python scripts/manifest.py
 
 产物：
-    docs/checks/manifest.sha256   40 行，`<sha256>  <相对路径>`，可直接 sha256sum -c
+    docs/checks/manifest.sha256   `<sha256>  <相对路径>`，可直接 sha256sum -c
     docs/checks/manifest-summary.log  每行「路径 / 字节数 / sha256 前 16 位」
 
-清单以 git 已跟踪文件为准（git ls-files），所以不会把本地残留、缓存或临时文件算进去。
+文件来源优先用 git ls-files（已跟踪文件）；拿到的是一份没有 .git 的源码包时，
+回退为目录遍历，并跳过缓存目录与清单自身，保证两种取法得到同一份文件集合。
+文件数为 0 时直接报错退出，不覆盖已有清单。
 """
 
 from __future__ import annotations
@@ -21,21 +23,50 @@ PROJECT_ROOT = Path(__file__).resolve().parents[1]
 CHECKS_DIR = PROJECT_ROOT / "docs" / "checks"
 
 
-def tracked_files() -> list[str]:
-    """git 已跟踪的文件（相对路径，正斜杠）。"""
-    completed = subprocess.run(  # noqa: S603
-        ["git", "ls-files"],
-        cwd=PROJECT_ROOT,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        shell=False,
-    )
+SKIP_DIRS = {".git", "__pycache__", ".pytest_cache", ".ruff_cache", ".venv", "venv", ".mypy_cache"}
+# 清单自身的产物不参与哈希（否则每跑一次就会改一次自己的输入）。
+SKIP_FILES = {
+    "docs/checks/manifest.sha256",
+    "docs/checks/manifest-summary.log",
+    "docs/checks/manifest-build.log",
+}
+
+
+def _from_git() -> list[str]:
+    """git 已跟踪的文件（相对路径，正斜杠）；不是 git 仓库时返回空列表。"""
+    try:
+        completed = subprocess.run(  # noqa: S603
+            ["git", "ls-files"],
+            cwd=PROJECT_ROOT,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            shell=False,
+        )
+    except OSError:
+        return []
     if completed.returncode != 0:
-        raise SystemExit(f"git ls-files 失败: {completed.stderr.strip()}")
-    skip = {"docs/checks/manifest.sha256", "docs/checks/manifest-summary.log"}
-    return sorted(p for p in completed.stdout.splitlines() if p.strip() and p not in skip)
+        return []
+    return sorted(p for p in completed.stdout.splitlines() if p.strip())
+
+
+def _from_walk() -> list[str]:
+    """没有 .git 时的回退：遍历目录，跳过缓存目录。"""
+    out: list[str] = []
+    for path in PROJECT_ROOT.rglob("*"):
+        if not path.is_file():
+            continue
+        if any(part in SKIP_DIRS for part in path.relative_to(PROJECT_ROOT).parts):
+            continue
+        out.append(path.relative_to(PROJECT_ROOT).as_posix())
+    return sorted(out)
+
+
+def tracked_files() -> list[str]:
+    """仓库文件清单：优先 git ls-files，回退目录遍历。"""
+    files = _from_git() or _from_walk()
+    return [p for p in files if p not in SKIP_FILES]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -47,6 +78,8 @@ def main(argv: list[str] | None = None) -> int:
 
     CHECKS_DIR.mkdir(parents=True, exist_ok=True)
     files = tracked_files()
+    if not files:
+        raise SystemExit("没有找到任何文件：请在仓库根目录运行（不要在没有源码的目录里跑）")
 
     manifest_lines: list[str] = []
     summary_lines: list[str] = []

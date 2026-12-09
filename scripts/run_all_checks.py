@@ -66,6 +66,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     results.append(("AC 证据对照表", code, "ac-evidence.log"))
 
+    # sha256 清单必须最后生成：它要哈希前面所有步骤刚写出的日志，
+    # 这样「跑完检查」与「清单可核对」两个状态永远一致。
+    code, _ = run_step("sha256 清单", [python, "scripts/manifest.py"], "manifest-build.log")
+    results.append(("sha256 清单", code, "manifest-summary.log"))
+
     print()
     print("汇总：")
     for name, code, log_name in results:

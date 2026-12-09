@@ -1,0 +1,10 @@
+清单文件数: 46
+  .gitignore  355  2cd5bccea7b903d2
+  README.md  13813  7cb94ca16535ec52
+  app/__init__.py  526  c087b51a583d1f26
+  app/config.py  2126  b8662b410cda797f
+  app/pipeline.py  4360  c79b1edac75df144
+  app/prompts/__init__.py  43  7f095b1423c6e9ac
+  app/prompts/loader.py  30957  54dcaa04f0a60f02
+  app/prompts/postcheck.py  29796  296076ea1aa6cac7
+全量清单: docs/checks/manifest.sha256（46 行，可 sha256sum -c）
