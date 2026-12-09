@@ -49,6 +49,13 @@ OUTPUT_REQUIRED_KEYS: tuple[str, ...] = (
 
 INPUT_TYPES: tuple[str, ...] = ("string", "string[]", "number", "integer", "boolean")
 
+#: 标题字数的计数口径。both_* = 含标点与不含标点两种口径都要满足（取交集）。
+COUNT_SCOPES: tuple[str, ...] = (
+    "both_with_and_without_punct",
+    "with_punct",
+    "without_punct",
+)
+
 #: front-matter 里允许出现的非必填字段。
 OPTIONAL_FIELDS: tuple[str, ...] = ("title", "notes", "changelog", "language")
 
@@ -84,6 +91,9 @@ class Constraints:
 
     title_candidates: int
     title_max_chars: int
+    #: 标题字数的计数口径。both_with_and_without_punct 表示含标点与不含标点
+    #: 两种口径都要满足（取交集），任一口径超限即判不通过。
+    title_count_scope: str
     body_min_chars: int
     body_max_chars: int
     body_min_points: int
@@ -103,6 +113,7 @@ class Constraints:
         return {
             "title_candidates": self.title_candidates,
             "title_max_chars": self.title_max_chars,
+            "title_count_scope": self.title_count_scope,
             "body_min_chars": self.body_min_chars,
             "body_max_chars": self.body_max_chars,
             "body_min_points": self.body_min_points,
@@ -407,6 +418,15 @@ def _parse_constraints(raw: Any, *, path: str) -> Constraints:
             path=path,
             code="invalid_field",
         )
+    # 标题字数口径：缺省按最严的「两种都满足」，显式声明时只接受合法取值。
+    scope = mapping.get("title_count_scope", "both_with_and_without_punct")
+    if not isinstance(scope, str) or scope not in COUNT_SCOPES:
+        raise TemplateError(
+            f"constraints.title_count_scope 取值非法: {scope!r}，合法值: "
+            f"{', '.join(COUNT_SCOPES)}",
+            path=path,
+            code="invalid_field",
+        )
     return Constraints(
         title_candidates=_require_int(
             mapping["title_candidates"], "constraints.title_candidates", path=path, minimum=1
@@ -414,6 +434,7 @@ def _parse_constraints(raw: Any, *, path: str) -> Constraints:
         title_max_chars=_require_int(
             mapping["title_max_chars"], "constraints.title_max_chars", path=path, minimum=1
         ),
+        title_count_scope=scope,
         body_min_chars=_require_int(
             mapping["body_min_chars"], "constraints.body_min_chars", path=path, minimum=0
         ),

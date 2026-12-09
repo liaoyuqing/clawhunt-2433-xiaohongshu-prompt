@@ -11,6 +11,7 @@ import copy
 
 import pytest
 
+from app.prompts import rules
 from app.prompts.postcheck import NoteDraft
 
 
@@ -72,6 +73,70 @@ def test_reverse_title_over_20_chars_is_rejected(checker, good_draft):
     report = checker.check(broken)
     assert not report.ok
     assert "AC2-title-length" in _error_ids(report)
+
+
+def test_reverse_title_with_punct_21_without_20_is_rejected(checker, good_draft):
+    """反向对照（含标点口径单独生效）：含标点 21 字、不含标点 20 字。
+
+    这种标题只在「按字符截断」的发布端超限，中文写作口径下刚好卡线；
+    检查器必须按交集判定，因此要报 error。
+    """
+    broken = copy.deepcopy(good_draft)
+    text = "会员空间平台年度活动现场直击回顾精彩瞬间" + "？"  # 20 汉字 + 1 问号
+    assert rules.count_chars(text) == 21
+    assert rules.count_chars_excluding_punct(text) == 20
+    broken.title_candidates[1]["text"] = text
+    report = checker.check(broken)
+    assert not report.ok
+    assert "AC2-title-length" in _error_ids(report)
+    item = next(i for i in report.items if i.id == "AC2-title-length")
+    assert item.detail["lengths_with_punct"][1] == 21
+    assert item.detail["lengths_without_punct"][1] == 20
+
+
+def test_reverse_title_both_scopes_over_20_is_rejected(checker, good_draft):
+    """反向对照（两种口径同时超限）：含标点与不含标点都 > 20。"""
+    broken = copy.deepcopy(good_draft)
+    text = "会员空间平台年度活动现场直击回顾精彩瞬间继续" + "？"  # 22 汉字 + 1 问号
+    assert rules.count_chars(text) == 23
+    assert rules.count_chars_excluding_punct(text) == 22
+    broken.title_candidates[2]["text"] = text
+    report = checker.check(broken)
+    assert not report.ok
+    assert "AC2-title-length" in _error_ids(report)
+
+
+def test_excluding_punct_never_exceeds_with_punct():
+    """不含标点口径是含标点口径的下界：排除字符只会让数变小。
+
+    这条不变量说明「含标点 20、不含标点 21」在数学上不可能出现，
+    所以双口径的反向对照只需覆盖「含标点超限 / 两种都超限」两种形态。
+    """
+    samples = [
+        "会员空间平台年度活动现场直击？",
+        "3 个环节带你走完这场对接会！",
+        "下班后的一场分享会",
+        "会员空间平台的「年度」活动（第二场）",
+        "",
+    ]
+    for text in samples:
+        assert rules.count_chars_excluding_punct(text) <= rules.count_chars(text)
+
+
+def test_title_length_message_reports_both_scopes(checker, persisted_outputs):
+    """通过时日志里必须同时给出两种口径的数，评审可自行复核。"""
+    draft = NoteDraft.from_dict(persisted_outputs[0]["draft"])
+    item = next(i for i in checker.check(draft).items if i.id == "AC2-title-length")
+    assert item.ok
+    assert "含标点/不含标点" in item.msg
+    assert len(item.detail["lengths_with_punct"]) == 3
+    assert len(item.detail["lengths_without_punct"]) == 3
+    for w, wo in zip(
+        item.detail["lengths_with_punct"],
+        item.detail["lengths_without_punct"],
+        strict=True,
+    ):
+        assert wo <= w <= 20
 
 
 def test_reverse_title_count_not_three_is_rejected(checker, good_draft):

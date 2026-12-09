@@ -19,7 +19,9 @@ REQUIREMENT.md
 assets.json
 HANDOFF.md
 draft-json-*.json
+precheck-*.json
 clean/
 clean2/
+clean3/
 review-*/
 *.tar.gz

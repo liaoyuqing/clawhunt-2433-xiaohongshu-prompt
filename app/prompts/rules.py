@@ -5,7 +5,13 @@
 这里只提供计算函数，不内置业务阈值。
 
 术语口径（与 docs/WRITING-RULES.md 一致）：
-- 「字数」= 去掉空白字符后的字符数；标题 20 字上限按此口径计。
+- 「字数」有两种口径，标题上限**两种都要满足**（取交集）：
+  - 含标点口径 count_chars()：去掉空白字符后的字符数，标点与符号计入。
+    对应「平台按字符数截断」的实现。
+  - 不含标点口径 count_chars_excluding_punct()：在上一口径基础上再排除
+    Unicode 的 P*（标点）与 Z*（分隔符）类别，对应「中文写作习惯里的字数」。
+  之所以两种都判：发布端到底按哪种口径算字数并不确定，取交集才能保证
+  不论平台怎么数都不超限。
 - 「emoji 数」= 文本中图形符号类码位出现的次数；变体选择符(FE0F)、
   连接符(200D)、肤色修饰符(1F3FB-1F3FF) 不单独计数，区域指示符两两合成一个。
 """
@@ -13,6 +19,7 @@
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterable
 
 # --------------------------------------------------------------------------
@@ -21,8 +28,27 @@ from collections.abc import Iterable
 
 
 def count_chars(text: str) -> int:
-    """字数：去掉所有空白字符后的字符数。"""
+    """含标点口径的字数。
+
+    只排除空白字符（Unicode Zs/Zl/Zp 里 isspace() 为真的那些），
+    汉字、字母、数字、emoji、标点符号**全部计入**。
+    这是「按字符截断」型发布端的口径。
+    """
     return sum(1 for ch in text if not ch.isspace())
+
+
+def count_chars_excluding_punct(text: str) -> int:
+    """不含标点口径的字数。
+
+    在 count_chars() 的基础上再排除 Unicode 类别 P*（标点）与 Z*（分隔符），
+    其余字符（汉字、字母、数字、emoji、符号）计入。
+    这是「中文写作习惯」里说的字数，也是多数编辑器的统计方式。
+    """
+    return sum(
+        1
+        for ch in text
+        if not ch.isspace() and unicodedata.category(ch)[0] not in ("P", "Z")
+    )
 
 
 def count_spaces(text: str) -> int:

@@ -80,13 +80,19 @@
       {
         "id": "AC2-title-length",
         "ok": true,
-        "msg": "3 个标题长度分别为 [17, 12, 13], 均 <= 20",
+        "msg": "标题长度 [17/16, 12/12, 13/13]（含标点/不含标点）两种口径均 <= 20",
         "detail": {
-          "lengths": [
+          "lengths_with_punct": [
             17,
             12,
             13
           ],
+          "lengths_without_punct": [
+            16,
+            12,
+            13
+          ],
+          "scope": "both_with_and_without_punct",
           "max": 20
         }
       },
