@@ -1,9 +1,7 @@
 # 仓库匿名可读性核对（2026-12-09）
 
 仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
-分支：main
-本文件与 `docs/checks/manifest*.{sha256,log}` 是自指产物（写它就会改它），故不计入下面的字节比对；
-提交号随每次推送变化，正文只写当前 SHA，不在此写死。
+分支：main　（提交号随每次推送变化，正文写当前 SHA，此处不写死。）
 
 以下请求**不带任何凭据**（无 token、无 cookie），全部走 GitHub 公开接口：
 
@@ -12,10 +10,11 @@ GET /repos/liaoyuqing/clawhunt-2433-xiaohongshu-prompt  ->  HTTP 200
   full_name=liaoyuqing/clawhunt-2433-xiaohongshu-prompt  private=false  default_branch=main
 
 GET /repos/liaoyuqing/clawhunt-2433-xiaohongshu-prompt/git/trees/main?recursive=1  ->  HTTP 200
-  文件数=49  truncated=false  核对时点提交树=217e5aa
+  文件数=49  truncated=false  本次核对时点的提交树=6b4c059
 
-逐文件比对字节数（远端 blob.size 对本地文件大小，排除上面 3 个自指产物）：
-  比对 46 个文件，字节数不一致 0 个
+逐文件比对字节数（远端 blob.size 对本地文件大小）：
+  不含 7 个会随运行/生成本身变化的文件：本日志、manifest 三个产物、pytest.log、ac-evidence.log 及其构建日志。
+  比对 42 个文件，字节数不一致 0 个
 
 关键文件逐个 GET（contents API，匿名），并核对 sha256：
   HTTP 200  prompts/ops/copy_xiaohongshu/v1.md  bytes=7583  sha256=f60a0486469d2a8f  与本地一致
@@ -28,7 +27,7 @@ GET /repos/liaoyuqing/clawhunt-2433-xiaohongshu-prompt/git/trees/main?recursive=
   HTTP 200  docs/checks/postcheck.log  bytes=3291  sha256=33a2abe9de4b0699  与本地一致
   关键文件 GET 成功且哈希一致：8/8
 
-GET codeload .../tar.gz/refs/heads/main  ->  HTTP 200  bytes=70923
+GET codeload .../tar.gz/refs/heads/main  ->  HTTP 200  bytes=70742
 ```
 
-结论：仓库 public，匿名可读；文件数与本地一致，非自指文件字节数逐个一致，关键文件 sha256 与本地一致。
+结论：仓库 public，匿名可读；文件数与本地一致，稳定文件字节数逐个一致，关键文件 sha256 与本地一致。

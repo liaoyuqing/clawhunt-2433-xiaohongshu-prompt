@@ -15,7 +15,7 @@ docs/AC3-HOOK-MANUAL-CHECK.md	3876	3f5a7e28d2c30efb
 docs/WRITING-RULES.md	9562	fb28c633a795080b
 docs/checks/ac-evidence-build.log	75	9f205cd71498d1d9
 docs/checks/ac-evidence.log	8170	f68a1d2d774db337
-docs/checks/anon-readability.log	1998	b78ca2f6d7eb5fab
+docs/checks/anon-readability.log	1991	2ae9fd17056b487d
 docs/checks/loader-check.log	466	a844437f5783b4f2
 docs/checks/postcheck.log	3291	33a2abe9de4b0699
 docs/checks/pytest.log	11207	85002cf3ada48e40
