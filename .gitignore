@@ -14,17 +14,12 @@ __pycache__/
 # 本地临时文件
 *.log.tmp
 
-# 内部作业文件：只在本地产出，不进公开仓库
-# - REQUIREMENT.md：工单原文与身份信息快照（含平台身份，不得公开）
-# - assets.json：交付投递元数据（平台 assets 数组）
-# - HANDOFF.md：交回主会话的内部交接记录
-# - draft-json-r1.json：solution draft 的回执
+# 本地文件，不随仓库发布
 REQUIREMENT.md
 assets.json
 HANDOFF.md
 draft-json-*.json
-
-# 复核用的干净 clone 与打包产物，绝不入库
 clean/
+clean2/
 review-*/
 *.tar.gz

@@ -74,5 +74,3 @@ samples/outputs/s02.json
 说明仓库为公开可读，评审方不登录即可复核本单证据。
 
 补充：用 codeload 打包地址拉取整个仓库 tarball 解包计数，仓库共 40 个文件。
-内部作业文件（REQUIREMENT.md、assets.json、HANDOFF.md、draft-json 回执、clean/ 复核 clone）
-已从仓库移除并写进 .gitignore，只在本地保留，不进公开仓库。
