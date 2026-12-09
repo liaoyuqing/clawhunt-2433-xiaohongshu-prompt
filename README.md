@@ -109,7 +109,7 @@ python -m pytest -v
 python -m ruff check .
 `@
 
-预期：61 个用例全部通过，ruff 报告 All checks passed。
+预期：115 个用例全部通过，ruff 报告 All checks passed。
 
 ### 5. 一键跑完（可选）
 
@@ -117,7 +117,8 @@ python -m ruff check .
 python scripts/run_all_checks.py
 `@
 
-依次跑上面 4 步并把原始输出写到 `docs/checks/`。
+依次跑 7 步（加载器校验 / 渲染提示词 / 重放样例 / 后置检查 / pytest / ruff / AC 证据表）
+并把每一步的原始输出写到 `docs/checks/`。清单另跑 `python scripts/manifest.py`——它必须在所有日志落盘后执行。
 
 ## 四、目录结构
 
@@ -135,8 +136,10 @@ samples/
   inputs/sample-01..03.json          3 组虚构输入
   outputs/s01..03.json               3 组输出样例（含检查器结论）
 scripts/
+  render_prompt.py                   渲染后的提示词落盘（3 份，可逐字节复现）
   replay_samples.py                  一键重放，固化样例输出
   run_all_checks.py                  一键跑齐所有检查并落日志
+  manifest.py                        生成 sha256 清单（LF 换行，可 sha256sum -c）
 tests/                               pytest 用例，覆盖 AC1-AC4（含反向对照）
 docs/
   WRITING-RULES.md                   写作规则说明
@@ -214,14 +217,14 @@ docs/
 
 ## 八、测试覆盖与反向对照
 
-99 个 pytest 用例分四组：
+115 个 pytest 用例分四组：
 
 | 文件 | 用例数 | 覆盖 |
 | --- | --- | --- |
 | `tests/test_ac1_loader.py` | 11 | 模板加载、槽位渲染、必填槽位缺失、front-matter 缺失 / 非法 YAML / 未知字段、钩子 spec 数量不匹配 / 无判定依据 / priority 重复 |
-| `tests/test_ac2_postcheck.py` | 49 | 3 组样例 12 项检查全过、标题三口径 ≤20 字、固化结论与现场重跑一致，以及 19 个反向对照 |
-| `tests/test_ac3_hook_coverage.py` | 16 | 模板 spec 驱动分类、每个标题唯一归类、声明标签对账、改模板即改结论、代码无硬编码词表、人工核对表与样例同步 |
-| `tests/test_ac4_no_url.py` | 14 | 3 组样例全文无 URL、5 种 URL 形态的反向对照、引流话术反向对照 |
+| `tests/test_ac2_postcheck.py` | 49 | 3 组样例 13 项检查全过、标题三口径 ≤20 字、固化结论与现场重跑一致，以及 17 个反向对照 |
+| `tests/test_ac3_hook_coverage.py` | 25 | 模板 spec 驱动分类、每个标题唯一归类、声明标签对账、改模板即改结论、代码无硬编码词表、人工核对表与样例同步 |
+| `tests/test_ac4_no_url.py` | 30 | 3 组样例全文无 URL、9 种 URL 形态的反向对照（含不在任何白名单里的后缀）、结构式判定与文件名排除、引流话术反向对照 |
 
 **反向对照**是这个仓库的重点之一：安全类需求光有全绿用例证明不了「检查会变红」，
 所以每个关键约束都配了故意做坏、且断言检查器必须报 error 的用例：

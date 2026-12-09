@@ -1,6 +1,6 @@
 路径	字节数	sha256前16位
 .gitignore	355	2cd5bccea7b903d2
-README.md	13348	2e851248aa05f3c9
+README.md	13813	7cb94ca16535ec52
 app/__init__.py	526	c087b51a583d1f26
 app/config.py	2126	b8662b410cda797f
 app/pipeline.py	4360	c79b1edac75df144
@@ -14,11 +14,11 @@ configs/hashtag_pool.yaml	1946	dad6b3e3771614eb
 docs/AC3-HOOK-MANUAL-CHECK.md	3876	3f5a7e28d2c30efb
 docs/WRITING-RULES.md	9562	fb28c633a795080b
 docs/checks/ac-evidence-build.log	75	9f205cd71498d1d9
-docs/checks/ac-evidence.log	8170	7db5c79d73105734
+docs/checks/ac-evidence.log	8170	b3cea0e9afae0b35
 docs/checks/anon-readability.log	3633	8ae22cf563010c45
 docs/checks/loader-check.log	466	a844437f5783b4f2
 docs/checks/postcheck.log	3291	33a2abe9de4b0699
-docs/checks/pytest.log	11207	b906d800bd535e1a
+docs/checks/pytest.log	11207	1201cbd48c93994c
 docs/checks/render-prompt.log	306	c73d68de2ac2544f
 docs/checks/rendered-prompt-s01.log	3979	927d9c16856d05fd
 docs/checks/rendered-prompt-s02.log	3944	ae2639dac918391b
