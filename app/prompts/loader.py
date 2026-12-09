@@ -104,7 +104,7 @@ class Constraints:
     image_suggestions_min: int
     image_suggestions_max: int
     required_cta: str
-    hook_types: tuple[str, ...]
+    hook_types: tuple[rules.HookRule, ...]
     review_level: str
     prohibit_promises: bool
     fee_verbatim: bool
@@ -124,7 +124,7 @@ class Constraints:
             "image_suggestions_min": self.image_suggestions_min,
             "image_suggestions_max": self.image_suggestions_max,
             "required_cta": self.required_cta,
-            "hook_types": list(self.hook_types),
+            "hook_types": [rule.as_dict() for rule in self.hook_types],
             "review_level": self.review_level,
             "prohibit_promises": self.prohibit_promises,
             "fee_verbatim": self.fee_verbatim,
@@ -357,6 +357,125 @@ def _coerce_default(default: Any, slot_type: str, name: str, *, path: str) -> An
     )
 
 
+def _parse_hook_types(
+    raw: Any, *, path: str, title_candidates: int
+) -> tuple[rules.HookRule, ...]:
+    """把 constraints.hook_types 解析成 HookRule 规格列表。
+
+    每条必须是映射，且 name/label/priority 齐备、至少声明一条判定依据
+    （ends_with / marks / leading_digits / numeral_pattern 之一）。
+    类型数量必须等于标题候选数——「每个标题各覆盖一种钩子」是结构约束，
+    数量对不上时无法一一对账，直接判模板不合法。
+    """
+    if not isinstance(raw, list) or not raw:
+        raise TemplateError(
+            "constraints.hook_types 必须是非空列表",
+            path=path,
+            code="invalid_field",
+        )
+    if len(raw) != title_candidates:
+        raise TemplateError(
+            f"constraints.hook_types 有 {len(raw)} 种钩子，但 title_candidates 是 "
+            f"{title_candidates} 个标题；两者必须相等才能一一对账",
+            path=path,
+            code="invalid_field",
+        )
+    rules_out: list[rules.HookRule] = []
+    seen_names: set[str] = set()
+    for idx, item in enumerate(raw):
+        where = f"constraints.hook_types[{idx}]"
+        if not isinstance(item, Mapping):
+            raise TemplateError(
+                f"{where} 必须是映射（含 name/label/priority 与判定依据），"
+                f"实际是 {type(item).__name__}",
+                path=path,
+                code="invalid_field",
+            )
+        name = item.get("name")
+        if not isinstance(name, str) or not name.strip():
+            raise TemplateError(f"{where}.name 必须是非空字符串", path=path, code="invalid_field")
+        name = name.strip()
+        if name in seen_names:
+            raise TemplateError(
+                f"{where}.name 重复: {name!r}", path=path, code="invalid_field"
+            )
+        seen_names.add(name)
+        label = item.get("label")
+        if not isinstance(label, str) or not label.strip():
+            raise TemplateError(f"{where}.label 必须是非空字符串", path=path, code="invalid_field")
+        priority = _require_int(item.get("priority"), f"{where}.priority", path=path, minimum=1)
+        ends_with = _require_str_tuple(item.get("ends_with", []), f"{where}.ends_with", path=path)
+        marks = _require_str_tuple(item.get("marks", []), f"{where}.marks", path=path)
+        leading_digits = item.get("leading_digits", False)
+        if not isinstance(leading_digits, bool):
+            raise TemplateError(
+                f"{where}.leading_digits 必须是布尔值", path=path, code="invalid_field"
+            )
+        numeral = item.get("numeral_pattern", "")
+        if not isinstance(numeral, str):
+            raise TemplateError(
+                f"{where}.numeral_pattern 必须是字符串", path=path, code="invalid_field"
+            )
+        if numeral:
+            try:
+                re.compile(numeral)
+            except re.error as exc:
+                raise TemplateError(
+                    f"{where}.numeral_pattern 不是合法正则: {exc}",
+                    path=path,
+                    code="invalid_field",
+                ) from exc
+        if not (ends_with or marks or leading_digits or numeral):
+            raise TemplateError(
+                f"{where} 没有声明任何判定依据（ends_with/marks/leading_digits/"
+                f"numeral_pattern 至少给一个）",
+                path=path,
+                code="invalid_field",
+            )
+        rules_out.append(
+            rules.HookRule(
+                name=name,
+                label=label.strip(),
+                priority=priority,
+                ends_with=ends_with,
+                marks=marks,
+                leading_digits=leading_digits,
+                numeral_pattern=numeral,
+            )
+        )
+    priorities = [rule.priority for rule in rules_out]
+    if len(set(priorities)) != len(priorities):
+        raise TemplateError(
+            f"constraints.hook_types 的 priority 有重复: {priorities}；"
+            "优先级必须唯一，否则多命中时无法确定取舍顺序",
+            path=path,
+            code="invalid_field",
+        )
+    return tuple(rules_out)
+
+
+def _require_str_tuple(raw: Any, label: str, *, path: str) -> tuple[str, ...]:
+    """把 YAML 里的字符串列表解析成 tuple[str, ...]；允许缺省为空。"""
+    if raw is None:
+        return ()
+    if isinstance(raw, str):
+        raw = [raw]
+    if not isinstance(raw, list):
+        raise TemplateError(
+            f"{label} 必须是字符串列表，实际是 {type(raw).__name__}",
+            path=path,
+            code="invalid_field",
+        )
+    out: list[str] = []
+    for item in raw:
+        if not isinstance(item, str) or not item.strip():
+            raise TemplateError(
+                f"{label} 含空值或非字符串元素", path=path, code="invalid_field"
+            )
+        out.append(item.strip())
+    return tuple(out)
+
+
 def _parse_constraints(raw: Any, *, path: str) -> Constraints:
     mapping = _require_mapping(raw, "constraints", path=path)
     needed = (
@@ -382,28 +501,13 @@ def _parse_constraints(raw: Any, *, path: str) -> Constraints:
             path=path,
             code="missing_field",
         )
-    hook_types = mapping["hook_types"]
-    if not isinstance(hook_types, list) or not hook_types:
-        raise TemplateError(
-            "constraints.hook_types 必须是非空列表",
-            path=path,
-            code="invalid_field",
-        )
-    for hook in hook_types:
-        if hook not in rules.HOOK_TYPES:
-            raise TemplateError(
-                f"constraints.hook_types 含未知钩子类型 {hook!r}，合法值: "
-                f"{', '.join(rules.HOOK_TYPES)}",
-                path=path,
-                code="invalid_field",
-            )
-    if set(hook_types) != set(rules.HOOK_TYPES):
-        raise TemplateError(
-            "constraints.hook_types 必须覆盖全部三种钩子: "
-            f"{', '.join(rules.HOOK_TYPES)}",
-            path=path,
-            code="invalid_field",
-        )
+    hook_types = _parse_hook_types(
+        mapping["hook_types"],
+        path=path,
+        title_candidates=_require_int(
+            mapping["title_candidates"], "constraints.title_candidates", path=path, minimum=1
+        ),
+    )
     required_cta = mapping["required_cta"]
     if not isinstance(required_cta, str) or not required_cta.strip():
         raise TemplateError(
@@ -469,7 +573,7 @@ def _parse_constraints(raw: Any, *, path: str) -> Constraints:
             minimum=1,
         ),
         required_cta=required_cta.strip(),
-        hook_types=tuple(hook_types),
+        hook_types=hook_types,
         review_level=review_level.strip(),
         prohibit_promises=bool(mapping.get("prohibit_promises", True)),
         fee_verbatim=bool(mapping.get("fee_verbatim", True)),

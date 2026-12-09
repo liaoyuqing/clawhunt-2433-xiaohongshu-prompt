@@ -27,14 +27,29 @@
 | 每个 ≤ 20 字 | **两种口径都要满足**：含标点（去空白后全算）与不含标点（再排除 Unicode P*/Z*） | `AC2-title-length` |
 | 钩子各一 | 提问式 / 数字式 / 场景式各出现且仅出现一次 | `AC3-hook-coverage` |
 
-三种钩子的判读依据（人工与机器口径一致，人工表见 `docs/AC3-HOOK-MANUAL-CHECK.md`）：
+三种钩子的判读依据**写在模板里**，不在代码里（人工表见 `docs/AC3-HOOK-MANUAL-CHECK.md`）：
 
-- **提问式（question）**：标题把读者的疑问直接说出来，以问号或疑问词收尾。
-  例：「联合专场分享会怎么报名？流程一次讲清」。
-- **数字式（number）**：标题里出现具体数量或步骤，用确定感换取点击。
-  例：「3个环节讲清联合专场分享会」。
-- **场景式（scene）**：标题给一个具体的时间或处境，让读者对号入座。
-  例：「下班后来活动现场还能聊什么」。
+| 类型 | 模板判据（`constraints.hook_types`） | priority |
+| --- | --- | --- |
+| 提问式 question | `ends_with: [？, ?]` 或 `marks: [怎么, 如何, 为什么, 哪些, 是什么, …]` | 1 |
+| 数字式 number | `leading_digits: true` 或 `numeral_pattern`（中文数字 + 量词） | 2 |
+| 场景式 scene | `marks: [下班后, 周末, 午后, 午休, 通勤, 第一次, 刚开始, …]` | 3 |
+
+判定链路是**模板定义 → 机器分类 → 标签对账**：
+
+1. `loader` 把模板里的 spec 解析成 `HookRule`（词表、收尾符、优先级都在模板里）；
+2. `rules.classify_hook(title, spec)` 按 spec 算出这个标题**实际**属于哪些类型，
+   返回**全部**命中（按 priority 升序），不只返回首个；
+3. 检查器要求每个标题**恰好命中一个**类型、整组**恰好覆盖**模板声明的全部类型、
+   且声明的 `hook` 标签与计算分类**一致**。标签只是对账，不是依据。
+
+改模板就改结论：把场景词从模板里删掉，同一个标题就不再被判为场景式
+（`test_editing_template_file_changes_classification` 断言了这一点）；
+`rules.py` 里搜不到任何一个具体场景词或疑问词
+（`test_rules_module_has_no_hardcoded_hook_vocabulary` 断言了这一点）。
+
+优先级 `question > number > scene` 只在「人工解释多命中时先看哪个」时有用；
+机器侧遇到多命中直接报 error，不会按优先级挑一个把问题盖住。
 
 **不要写**：「最」「第一」「必看」「保证」这类绝对化或承诺式表述。
 
@@ -122,7 +137,7 @@
 | --- | --- | --- |
 | 标题 3 个 | `AC2-title-count` | 标题候选必须是 3 个, 实际 N 个 |
 | 标题 ≤ 20 字 | `AC2-title-length` | 有 N 个标题超过 20 字 |
-| 钩子覆盖三种 | `AC3-hook-coverage` | 标题候选未覆盖钩子类型: … |
+| 钩子覆盖三种 | `AC3-hook-coverage` | 有标题无法唯一归类: … / 声明标签与计算分类不一致: … |
 | 正文 300–800 字 | `body-length` | 正文 N 字, 必须在 300-800 字之间 |
 | 分点 3–6 个 | `body-points` | 正文分点数 N, 必须在 3-6 之间 |
 | emoji ≤ 8 | `emoji-limit` | 全文 emoji N 个, 上限 8 个 |

@@ -4,6 +4,10 @@
 所有阈值来自 app.prompts.loader 读到的模板 front-matter（constraints），
 这里只提供计算函数，不内置业务阈值。
 
+钩子判定口径：三种钩子的词表、收尾符与优先级全部由模板 front-matter 的
+constraints.hook_types 声明，本模块不内置任何疑问词或场景词，
+hook_evidence()/classify_hook() 只按传入的 HookRule 规格计算。
+
 术语口径（与 docs/WRITING-RULES.md 一致）：
 - 「字数」有两种口径，标题上限**两种都要满足**（取交集）：
   - 含标点口径 count_chars()：去掉空白字符后的字符数，标点与符号计入。
@@ -11,7 +15,7 @@
   - 不含标点口径 count_chars_excluding_punct()：在上一口径基础上再排除
     Unicode 的 P*（标点）与 Z*（分隔符）类别，对应「中文写作习惯里的字数」。
   之所以两种都判：发布端到底按哪种口径算字数并不确定，取交集才能保证
-  不论平台怎么数都不超限。
+  不论平台按哪种方式统计都不超限。
 - 「emoji 数」= 文本中图形符号类码位出现的次数；变体选择符(FE0F)、
   连接符(200D)、肤色修饰符(1F3FB-1F3FF) 不单独计数，区域指示符两两合成一个。
 """
@@ -21,6 +25,8 @@ from __future__ import annotations
 import re
 import unicodedata
 from collections.abc import Iterable
+from dataclasses import dataclass
+from typing import Any
 
 # --------------------------------------------------------------------------
 # 文本度量
@@ -145,83 +151,76 @@ def find_link_instructions(text: str) -> list[str]:
 
 
 # --------------------------------------------------------------------------
-# 钩子类型判定
+# 钩子类型判定（判定依据全部来自模板，本模块不内置任何词表）
+#
+# 三种钩子的词表、收尾符、优先级都写在模板 front-matter 的
+# constraints.hook_types 里，loader 解析成 HookRule 传进来；
+# 这里只提供「按规格算证据 / 按规格算分类」的计算函数。
+# 改模板即改结论，代码里搜不到任何一个具体场景词或疑问词。
 # --------------------------------------------------------------------------
 
-HOOK_QUESTION = "question"
-HOOK_NUMBER = "number"
-HOOK_SCENE = "scene"
 
-HOOK_TYPES: tuple[str, ...] = (HOOK_QUESTION, HOOK_NUMBER, HOOK_SCENE)
+@dataclass(frozen=True)
+class HookRule:
+    """一种钩子类型的判定规格，来自模板 constraints.hook_types 的单个条目。
 
-HOOK_LABELS: dict[str, str] = {
-    HOOK_QUESTION: "提问式",
-    HOOK_NUMBER: "数字式",
-    HOOK_SCENE: "场景式",
-}
+    字段含义：
+    - ends_with：标题以其中任一字符串收尾即命中（问号收尾这类强特征）。
+    - marks：标题中出现任一子串即命中（疑问词、场景状语这类弱特征）。
+    - leading_digits：标题以阿拉伯数字开头即命中。
+    - numeral_pattern：正则，命中即算数字式（中文数字 + 量词）。
+    - priority：命中多个类型时的取舍顺序，数字小的优先。
+    """
 
-#: 提问式证据：疑问标点或疑问词。
-QUESTION_MARKS: tuple[str, ...] = (
-    "？",
-    "?",
-    "吗",
-    "怎么",
-    "如何",
-    "为什么",
-    "哪些",
-    "是什么",
-    "要不要",
-    "是不是",
-    "该不该",
-)
+    name: str
+    label: str
+    priority: int
+    ends_with: tuple[str, ...] = ()
+    marks: tuple[str, ...] = ()
+    leading_digits: bool = False
+    numeral_pattern: str = ""
 
-#: 数字式证据：阿拉伯数字，或中文数字（2-10）加量词。
-#: 刻意不把「一」算进来：「一次讲清」「一个分享」里的「一」是序数不是数量，
-#: 把它当数字证据会让提问式标题被误判成数字式。
-NUMBER_ARABIC = re.compile(r"[0-9]")
-NUMBER_CHINESE = re.compile(
-    r"[二三四五六七八九十两]\s*[个次步条位天年月周分钟小时部分大类项招场种款份台家]"
-)
-
-#: 场景式证据：常见时间/处境场景词。
-SCENE_MARKS: tuple[str, ...] = (
-    "下班",
-    "周末",
-    "午后",
-    "午休",
-    "通勤",
-    "第一次",
-    "刚开始",
-    "刚加入",
-    "新会员",
-    "加班",
-    "早八",
-    "出差",
-    "手头",
-    "空闲",
-    "下班后",
-    "临时",
-    "临时起意",
-)
+    def as_dict(self) -> dict[str, Any]:
+        return {
+            "name": self.name,
+            "label": self.label,
+            "priority": self.priority,
+            "ends_with": list(self.ends_with),
+            "marks": list(self.marks),
+            "leading_digits": self.leading_digits,
+            "numeral_pattern": self.numeral_pattern,
+        }
 
 
-def hook_evidence(hook_type: str, title: str) -> list[str]:
-    """返回标题中支持该钩子类型的证据片段；空列表表示证据不足。"""
+def hook_evidence(rule: HookRule, title: str) -> list[str]:
+    """返回标题中命中该钩子规则的字面证据；空列表表示不命中。"""
+    text = title.strip()
     evidence: list[str] = []
-    if hook_type == HOOK_QUESTION:
-        for mark in QUESTION_MARKS:
-            if mark in title:
-                evidence.append(mark)
-    elif hook_type == HOOK_NUMBER:
-        for match in NUMBER_ARABIC.finditer(title):
+    for suffix in rule.ends_with:
+        if text.endswith(suffix):
+            evidence.append(suffix)
+    for mark in rule.marks:
+        if mark in text:
+            evidence.append(mark)
+    if rule.leading_digits:
+        match = re.match(r"[0-9]+", text)
+        if match:
             evidence.append(match.group(0))
-        for match in NUMBER_CHINESE.finditer(title):
+    if rule.numeral_pattern:
+        for match in re.finditer(rule.numeral_pattern, text):
             evidence.append(match.group(0))
-    elif hook_type == HOOK_SCENE:
-        for mark in SCENE_MARKS:
-            if mark in title:
-                evidence.append(mark)
     return evidence
+
+
+def classify_hook(title: str, spec: Iterable[HookRule]) -> list[str]:
+    """按模板 spec 计算标题**实际**属于哪几种钩子类型，按 priority 升序返回全部命中。
+
+    互斥取舍规则：priority 数字小的优先，本模板里 question(1) > number(2) > scene(3)。
+    这里返回全部命中而不只返回首个，是为了让检查器能对「一个标题同时像两种钩子」
+    报错，而不是按优先级悄悄挑一个把问题盖住。
+    """
+    ordered = sorted(spec, key=lambda rule: (rule.priority, rule.name))
+    return [rule.name for rule in ordered if hook_evidence(rule, title)]
 
 
 # --------------------------------------------------------------------------

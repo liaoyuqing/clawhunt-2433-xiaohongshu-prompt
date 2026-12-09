@@ -23,5 +23,6 @@ precheck-*.json
 clean/
 clean2/
 clean3/
+clean4/
 review-*/
 *.tar.gz

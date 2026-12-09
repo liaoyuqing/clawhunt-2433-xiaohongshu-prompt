@@ -27,7 +27,7 @@
 | AC4 | 3 组样例全文 URL 数 | 0 | 0 | docs/checks/postcheck.log |
 | AC4 | 引流话术（链接/二维码/扫码等） | 0 | 0 | docs/checks/postcheck.log |
 | AC4 | 反向对照：5 种 URL 形态 + 引流话术 | 每条都必须报错 | 6 个反向对照用例全部按预期报错 | tests/test_ac4_no_url.py |
-| 工程 | pytest 用例数 | 全绿 | 65 passed / collected 65，耗时 0.18s | docs/checks/pytest.log |
+| 工程 | pytest 用例数 | 全绿 | 77 passed / collected 77，耗时 0.27s | docs/checks/pytest.log |
 | 工程 | ruff 静态检查 | All checks passed | All checks passed | docs/checks/ruff.log |
 | 工程 | 一键重放样例 | 退出码 0，3 组输出可复现 | 退出码 0 | docs/checks/replay.log |
 
@@ -47,7 +47,7 @@ OK 模板校验通过: prompts/ops/copy_xiaohongshu/v1.md
 [S01] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
   OK  AC2-title-length: 标题长度 [18/17, 13/13, 13/13]（含标点/不含标点）两种口径均 <= 20
-  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  AC3-hook-coverage: S01 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 409 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
   OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
@@ -62,7 +62,7 @@ OK 模板校验通过: prompts/ops/copy_xiaohongshu/v1.md
 [S02] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
   OK  AC2-title-length: 标题长度 [17/16, 12/12, 13/13]（含标点/不含标点）两种口径均 <= 20
-  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  AC3-hook-coverage: S02 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 401 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
   OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
@@ -77,7 +77,7 @@ OK 模板校验通过: prompts/ops/copy_xiaohongshu/v1.md
 [S03] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
   OK  AC2-title-length: 标题长度 [18/17, 13/13, 13/13]（含标点/不含标点）两种口径均 <= 20
-  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  AC3-hook-coverage: S03 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 411 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
   OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
@@ -96,12 +96,12 @@ OK 模板校验通过: prompts/ops/copy_xiaohongshu/v1.md
 ## 附：pytest 输出尾部（docs/checks/pytest.log 原文）
 
 ```text
-tests\test_ac1_loader.py .........                                       [ 13%]
-tests\test_ac2_postcheck.py ..............................               [ 60%]
-tests\test_ac3_hook_coverage.py ............                             [ 78%]
+tests\test_ac1_loader.py ...........                                     [ 14%]
+tests\test_ac2_postcheck.py ..............................               [ 53%]
+tests\test_ac3_hook_coverage.py ......................                   [ 81%]
 tests\test_ac4_no_url.py ..............                                  [100%]
 
-============================= 65 passed in 0.18s ==============================
+============================= 77 passed in 0.27s ==============================
 ```
 
 ## 附：ruff 输出（docs/checks/ruff.log 原文）

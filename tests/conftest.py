@@ -38,6 +38,12 @@ def template(settings, project_root):
 
 
 @pytest.fixture(scope="session")
+def hook_spec(template):
+    """模板声明的钩子判定规格（HookRule 列表）；测试与检查器读同一份。"""
+    return template.constraints.hook_types
+
+
+@pytest.fixture(scope="session")
 def pool(settings):
     return load_hashtag_pool(settings.hashtag_pool_path)
 

@@ -94,11 +94,41 @@ def test_unknown_slot_reference_is_rejected(tmp_path, template):
     assert exc.value.code == "unknown_slot"
 
 
-def test_hook_types_must_cover_all_three(tmp_path, template):
+def test_hook_types_must_match_title_candidates(tmp_path, template):
+    """钩子类型数量必须等于标题候选数，否则无法一一对账。"""
     raw = template.path.read_text(encoding="utf-8")
-    broken = raw.replace("    - scene\n", "")
+    broken = raw.replace("  title_candidates: 3", "  title_candidates: 4")
     bad = tmp_path / "broken.md"
     bad.write_text(broken, encoding="utf-8")
     with pytest.raises(TemplateError) as exc:
         load_template(bad)
     assert exc.value.code == "invalid_field"
+    assert "一一对账" in str(exc.value)
+
+
+def test_hook_type_without_criteria_is_rejected(tmp_path, template):
+    """声明了钩子类型却一条判定依据都不给，加载器必须拒绝。"""
+    raw = template.path.read_text(encoding="utf-8")
+    broken = raw.replace(
+        "      ends_with: [\"？\", \"?\"]\n"
+        "      marks: [怎么, 如何, 为什么, 哪些, 是什么, 要不要, 是不是, 该不该, 吗]\n",
+        "",
+    )
+    assert broken != raw
+    bad = tmp_path / "broken.md"
+    bad.write_text(broken, encoding="utf-8")
+    with pytest.raises(TemplateError) as exc:
+        load_template(bad)
+    assert exc.value.code == "invalid_field"
+    assert "判定依据" in str(exc.value)
+
+
+def test_hook_type_duplicate_priority_is_rejected(tmp_path, template):
+    raw = template.path.read_text(encoding="utf-8")
+    broken = raw.replace("      priority: 3", "      priority: 2")
+    bad = tmp_path / "broken.md"
+    bad.write_text(broken, encoding="utf-8")
+    with pytest.raises(TemplateError) as exc:
+        load_template(bad)
+    assert exc.value.code == "invalid_field"
+    assert "priority" in str(exc.value)

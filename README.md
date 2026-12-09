@@ -22,8 +22,10 @@
 2. **生成侧**：模型网关接口桩（对接 S5-GW），本地确定性地产出 L2 草稿；
 3. **后置检查器**：对产出的草稿逐条判定，任何一条不满足都记为 error。
 
-**阈值只有一处来源**：模板 front-matter 的 `constraints` 段。加载器校验它，
-检查器读它来判定，测试读它来构造反向对照。改阈值只改模板一处。
+**阈值与钩子词表只有一处来源**：模板 front-matter 的 `constraints` 段。加载器校验它，
+检查器读它来判定，测试读它来构造反向对照。改阈值或改钩子定义都只改模板一处——
+`app/prompts/rules.py` 里没有任何一个具体场景词或疑问词，
+`classify_hook()` 完全按模板传进来的 spec 计算分类。
 
 ## 二、依赖与运行环境
 
@@ -124,9 +126,9 @@ prompts/ops/copy_xiaohongshu/v1.md   模板 v1（front-matter + 提示词正文�
 configs/hashtag_pool.yaml            话题标签池（分组 + 活动关键词来源说明）
 app/
   config.py                          只读环境变量配置
-  prompts/rules.py                   判定原语：字数/emoji/URL/钩子/承诺/金额（纯逻辑）
+  prompts/rules.py                   判定原语：字数/emoji/URL/钩子分类/承诺/金额（纯逻辑，无词表）
   prompts/loader.py                  模板加载器 + front-matter 校验 + 渲染 + CLI
-  prompts/postcheck.py               后置检查器（12 项判定）+ 标签池读取 + CLI
+  prompts/postcheck.py               后置检查器（13 项判定）+ 标签池读取 + CLI
   services/gateway.py                模型网关接口桩（对接 S5-GW）
   pipeline.py                        编排：加载 → 渲染 → 生成 → 入队 → 检查
 samples/
@@ -211,13 +213,13 @@ docs/
 
 ## 八、测试覆盖与反向对照
 
-65 个 pytest 用例分四组：
+77 个 pytest 用例分四组：
 
 | 文件 | 用例数 | 覆盖 |
 | --- | --- | --- |
-| `tests/test_ac1_loader.py` | 9 | 模板加载、槽位渲染、必填槽位缺失、front-matter 缺失 / 非法 YAML / 未知字段 / 钩子类型不全 |
+| `tests/test_ac1_loader.py` | 11 | 模板加载、槽位渲染、必填槽位缺失、front-matter 缺失 / 非法 YAML / 未知字段、钩子 spec 数量不匹配 / 无判定依据 / priority 重复 |
 | `tests/test_ac2_postcheck.py` | 30 | 3 组样例 12 项检查全过、标题双口径 ≤20 字、固化结论与现场重跑一致，以及 19 个反向对照 |
-| `tests/test_ac3_hook_coverage.py` | 12 | 三种钩子各出现一次、每个标题的字面证据、人工核对表与样例同步 |
+| `tests/test_ac3_hook_coverage.py` | 16 | 模板 spec 驱动分类、每个标题唯一归类、声明标签对账、改模板即改结论、代码无硬编码词表、人工核对表与样例同步 |
 | `tests/test_ac4_no_url.py` | 14 | 3 组样例全文无 URL、5 种 URL 形态的反向对照、引流话术反向对照 |
 
 **反向对照**是这个仓库的重点之一：安全类需求光有全绿用例证明不了「检查会变红」，
@@ -228,6 +230,9 @@ docs/
 - 标题做成「含标点 23 字、不含标点 22 字」（两种口径都超限） → `AC2-title-length` 报错；
 - 删掉一个标题 → `AC2-title-count` 报错；
 - 把提问式的 hook 标成 number → `AC3-hook-coverage` 报错；
+- 标题改成「会员空间平台年度活动回顾」（零命中任何钩子） → `AC3-hook-coverage` 报错；
+- 标题改成「3个环节讲清流程？」（同时像数字式与提问式） → `AC3-hook-coverage` 报错；
+- 标题内容不动、只把标签贴错 → `AC3-hook-coverage` 报错（标签不能替代判定）；
 - 加一个池外标签「#完全无关的蹭热点标签」 → `hashtag-source` 报错；
 - 标签只剩 2 个 → `hashtag-count` 报错；
 - 正文塞 9 个 emoji → `emoji-limit` 报错；

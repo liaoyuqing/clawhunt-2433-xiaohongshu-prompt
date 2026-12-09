@@ -246,48 +246,97 @@ class PostChecker:
         return CheckItem("AC2-title-length", True, msg, detail)
 
     def _check_hook_coverage(self, draft: NoteDraft) -> CheckItem:
-        c = self.constraints
+        """AC3：钩子类型由模板 spec 计算得出，声明标签只用于对账。
+
+        三步判定，任一步不通过即 error：
+        1. 每个标题必须被 classify_hook 判出**恰好一个**类型（零命中、多命中都算错）；
+        2. 整组标题的计算分类必须**恰好构成**模板声明的全部钩子类型，各一个；
+        3. 样例里声明的 hook 标签必须与计算分类一致——标签不是依据，只是对账。
+        """
+        spec = self.constraints.hook_types
+        names = [rule.name for rule in spec]
+        labels = {rule.name: rule.label for rule in spec}
+        candidates = draft.title_candidates
+
         declared: list[str] = []
-        for idx, item in enumerate(draft.title_candidates):
-            hook = str(item.get("hook", "")).strip()
-            if hook not in rules.HOOK_TYPES:
-                return CheckItem(
-                    "AC3-hook-coverage",
-                    False,
-                    f"标题[{idx}] 的 hook 标注 {hook!r} 不是合法钩子类型 "
-                    f"({', '.join(rules.HOOK_TYPES)})",
-                    {"index": idx, "hook": hook},
+        computed: list[list[str]] = []
+        for item in candidates:
+            declared.append(str(item.get("hook", "")).strip())
+            computed.append(rules.classify_hook(str(item.get("text", "")), spec))
+
+        detail: dict[str, Any] = {
+            "spec": names,
+            "declared": declared,
+            "computed": computed,
+        }
+
+        ambiguous = [
+            {
+                "index": idx,
+                "text": str(candidates[idx].get("text", "")),
+                "computed": hits,
+            }
+            for idx, hits in enumerate(computed)
+            if len(hits) != 1
+        ]
+        if ambiguous:
+            parts = []
+            for item in ambiguous:
+                kind = "零命中" if not item["computed"] else "多命中"
+                parts.append(f"[{item['index']}] {kind} {item['computed']}")
+            return CheckItem(
+                "AC3-hook-coverage",
+                False,
+                "有标题无法唯一归类: " + "; ".join(parts),
+                {**detail, "ambiguous": ambiguous},
+            )
+
+        primary = [hits[0] for hits in computed]
+        if sorted(primary) != sorted(names):
+            missing = [n for n in names if n not in primary]
+            extra = [n for n in primary if n not in names]
+            parts = []
+            if missing:
+                parts.append(
+                    "缺少 " + ", ".join(f"{n}({labels[n]})" for n in missing)
                 )
-            declared.append(hook)
-        missing = [h for h in c.hook_types if h not in declared]
-        if missing:
+            if extra:
+                parts.append("多出 " + ", ".join(extra))
             return CheckItem(
                 "AC3-hook-coverage",
                 False,
-                "标题候选未覆盖钩子类型: "
-                + ", ".join(f"{h}({rules.HOOK_LABELS[h]})" for h in missing),
-                {"declared": declared, "missing": missing},
+                "整组标题的计算分类没有恰好覆盖模板声明的钩子: " + "; ".join(parts),
+                detail,
             )
-        weak: list[dict[str, Any]] = []
-        for idx, item in enumerate(draft.title_candidates):
-            hook = str(item.get("hook", "")).strip()
-            evidence = rules.hook_evidence(hook, str(item.get("text", "")))
-            if not evidence:
-                weak.append({"index": idx, "hook": hook, "text": item.get("text", "")})
-        if weak:
+
+        mismatch = [
+            {
+                "index": idx,
+                "text": str(candidates[idx].get("text", "")),
+                "declared": declared[idx],
+                "computed": primary[idx],
+            }
+            for idx in range(len(candidates))
+            if declared[idx] != primary[idx]
+        ]
+        if mismatch:
+            parts = [
+                f"[{m['index']}] 声明 {m['declared']!r} 但计算为 {m['computed']!r}"
+                for m in mismatch
+            ]
             return CheckItem(
                 "AC3-hook-coverage",
                 False,
-                "有标题的钩子类型在字面上找不到证据: "
-                + "; ".join(f"[{w['index']}] {w['hook']}" for w in weak),
-                {"weak": weak},
+                "声明标签与计算分类不一致: " + "; ".join(parts),
+                {**detail, "mismatch": mismatch},
             )
+
         return CheckItem(
             "AC3-hook-coverage",
             True,
-            "三种钩子类型各出现一次: "
-            + ", ".join(f"{rules.HOOK_LABELS[h]}" for h in c.hook_types),
-            {"declared": declared},
+            f"{draft.sample_id} 计算=[{','.join(primary)}] "
+            f"声明=[{','.join(declared)}] 一致",
+            detail,
         )
 
     def _check_body(self, draft: NoteDraft) -> CheckItem:

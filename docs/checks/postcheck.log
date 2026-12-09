@@ -1,7 +1,7 @@
 [S01] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
   OK  AC2-title-length: 标题长度 [18/17, 13/13, 13/13]（含标点/不含标点）两种口径均 <= 20
-  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  AC3-hook-coverage: S01 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 409 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
   OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
@@ -16,7 +16,7 @@
 [S02] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
   OK  AC2-title-length: 标题长度 [17/16, 12/12, 13/13]（含标点/不含标点）两种口径均 <= 20
-  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  AC3-hook-coverage: S02 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 401 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
   OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个
@@ -31,7 +31,7 @@
 [S03] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
   OK  AC2-title-length: 标题长度 [18/17, 13/13, 13/13]（含标点/不含标点）两种口径均 <= 20
-  OK  AC3-hook-coverage: 三种钩子类型各出现一次: 提问式, 数字式, 场景式
+  OK  AC3-hook-coverage: S03 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 411 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
   OK  emoji-limit: 全文 emoji 2 个, 不超过上限 8 个

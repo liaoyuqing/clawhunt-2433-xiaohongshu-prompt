@@ -100,12 +100,28 @@
       {
         "id": "AC3-hook-coverage",
         "ok": true,
-        "msg": "三种钩子类型各出现一次: 提问式, 数字式, 场景式",
+        "msg": "S01 计算=[question,number,scene] 声明=[question,number,scene] 一致",
         "detail": {
+          "spec": [
+            "question",
+            "number",
+            "scene"
+          ],
           "declared": [
             "question",
             "number",
             "scene"
+          ],
+          "computed": [
+            [
+              "question"
+            ],
+            [
+              "number"
+            ],
+            [
+              "scene"
+            ]
           ]
         }
       },
