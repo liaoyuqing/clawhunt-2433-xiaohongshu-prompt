@@ -14,11 +14,11 @@ configs/hashtag_pool.yaml	1946	dad6b3e3771614eb
 docs/AC3-HOOK-MANUAL-CHECK.md	3876	3f5a7e28d2c30efb
 docs/WRITING-RULES.md	9562	fb28c633a795080b
 docs/checks/ac-evidence-build.log	75	9f205cd71498d1d9
-docs/checks/ac-evidence.log	8170	a1ac43712e29daa5
+docs/checks/ac-evidence.log	8170	7db5c79d73105734
 docs/checks/anon-readability.log	3633	8ae22cf563010c45
 docs/checks/loader-check.log	466	a844437f5783b4f2
 docs/checks/postcheck.log	3291	33a2abe9de4b0699
-docs/checks/pytest.log	11207	7c974e73b26cbfc0
+docs/checks/pytest.log	11207	b906d800bd535e1a
 docs/checks/render-prompt.log	306	c73d68de2ac2544f
 docs/checks/rendered-prompt-s01.log	3979	927d9c16856d05fd
 docs/checks/rendered-prompt-s02.log	3944	ae2639dac918391b
@@ -36,7 +36,7 @@ samples/outputs/s01.json	6980	3a64a907c6b57389
 samples/outputs/s02.json	6851	68e7de86f0cdb2ac
 samples/outputs/s03.json	6974	e4dccc9a799b058c
 scripts/build_ac_evidence.py	10558	d27f0b4e2cd12b57
-scripts/manifest.py	2443	669fb9640123ec8d
+scripts/manifest.py	2619	5ff3631f14580f13
 scripts/render_prompt.py	2095	6a15f7c2d7d6e165
 scripts/replay_samples.py	4478	6c9eb669d6b5f945
 scripts/run_all_checks.py	2891	68cb4222b1985d06

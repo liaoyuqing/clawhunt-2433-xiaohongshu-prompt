@@ -56,12 +56,15 @@ def main(argv: list[str] | None = None) -> int:
         manifest_lines.append(f"{digest}  {rel}")
         summary_lines.append(f"{rel}\t{len(data)}\t{digest[:16]}")
 
+    # 必须 LF 换行：sha256sum -c 会把行尾的 \r 当成文件名的一部分，
+    # CRLF 清单在 Linux 上必然校验失败。
     (CHECKS_DIR / "manifest.sha256").write_text(
-        "\n".join(manifest_lines) + "\n", encoding="utf-8"
+        "\n".join(manifest_lines) + "\n", encoding="utf-8", newline="\n"
     )
     (CHECKS_DIR / "manifest-summary.log").write_text(
         "路径\t字节数\tsha256前16位\n" + "\n".join(summary_lines) + "\n",
         encoding="utf-8",
+        newline="\n",
     )
 
     print(f"清单文件数: {len(files)}")

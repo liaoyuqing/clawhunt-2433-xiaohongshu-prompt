@@ -28,7 +28,7 @@
 | AC4 | 引流话术（链接/二维码/扫码等） | 0 | 0 | docs/checks/postcheck.log |
 | AC4 | 反向对照：9 种 URL 形态（含未列入任何白名单的后缀）+ 引流话术 + 结构式漏判 | 每条都必须报错 | 22 个反向对照用例全部按预期报错 | tests/test_ac4_no_url.py |
 | 工程 | 模板渲染后的提示词（槽位已替换） | 3 份，残留槽位 0 | 3 份，渲染后字符 1831 / 1817 / 1836，残留槽位 0 | docs/checks/render-prompt.log |
-| 工程 | pytest 用例数 | 全绿 | 115 passed / collected 115，耗时 0.30s | docs/checks/pytest.log |
+| 工程 | pytest 用例数 | 全绿 | 115 passed / collected 115，耗时 0.33s | docs/checks/pytest.log |
 | 工程 | ruff 静态检查 | All checks passed | All checks passed | docs/checks/ruff.log |
 | 工程 | 一键重放样例 | 退出码 0，3 组输出可复现 | 退出码 0 | docs/checks/replay.log |
 
@@ -102,7 +102,7 @@ tests/test_ac4_no_url.py::test_structural_detector_skips_file_names_and_versions
 tests/test_ac4_no_url.py::test_domain_embedded_in_long_token_is_caught PASSED [ 99%]
 tests/test_ac4_no_url.py::test_structural_detector_is_not_whitelist_driven PASSED [100%]
 
-============================= 115 passed in 0.30s =============================
+============================= 115 passed in 0.33s =============================
 ```
 
 ## 附：ruff 输出（docs/checks/ruff.log 原文）
