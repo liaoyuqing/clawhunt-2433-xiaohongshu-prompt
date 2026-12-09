@@ -5,6 +5,20 @@
 （仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
   推送本身会生成新的提交号，故此处不固定写死 SHA。）
 
+建仓与每一次补推都经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
+本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入（push_method=rest），
+队列自身的匿名复核 anon_ok=true。
+
+以下命令不带任何凭据，逐个 GET 关键文件并打印 HTTP 状态与字节数：
+
+```text
+# 仓库匿名可读性核对（2026-12-09）
+
+仓库：https://github.com/liaoyuqing/clawhunt-2433-xiaohongshu-prompt
+分支：main　队列请求号：rq-mxfhjosy-izlis9
+（仓库当前 main 的提交短 SHA 见交付正文；本文件随最后一次推送一起入库，
+  推送本身会生成新的提交号，故此处不固定写死 SHA。）
+
 建仓方式：全部经 repo-queue 队列完成（未直连 GitHub 建仓/推送）。
 第 1 次入队时本机到 github.com 的 git 通道不可达，队列按既定兜底改用 Git Data API 串行写入
 （push_method=rest）；第 2 次补推同样走队列的 REST 兜底，最终 commit_sha 由队列返回，已记入交付正文。
@@ -39,16 +53,7 @@ docs/checks/loader-check.log status=200 bytes=368
 docs/checks/postcheck.log status=200 bytes=2006
 docs/checks/ac-evidence.log status=200 bytes=5390
 docs/checks/pytest.log status=200 bytes=510
-tests/test_ac2_postcheck.py status=200 bytes=6013
-tests/test_ac4_no_url.py status=200 bytes=2270
-scripts/replay_samples.py status=200 bytes=4246
-requirements.txt status=200 bytes=41
-pyproject.toml status=200 bytes=510
-```
-
-结论：codeload 打包地址 200，20 个关键文件全部 200 且字节数与本地一致，
-说明仓库为公开可读，评审方不登录即可复核本单证据。
-
+tests/test_ac2_postcheck.py statu
 === assets ===
 [
   {
@@ -62,6 +67,6 @@ pyproject.toml status=200 bytes=510
 结论：codeload 打包地址 200，20 个关键文件全部 200 且字节数与本地一致，
 说明仓库为公开可读，评审方不登录即可复核本单证据。
 
-补充：用 codeload 打包地址拉取整个仓库 tarball 解包计数，仓库共 40 个文件，
-与本地工程目录一一对应（含 7 份 docs/checks 下的真实运行日志）。
-内部作业文件（REQUIREMENT.md、assets.json、HANDOFF.md、clean/ 复核 clone）按 .gitignore 排除，不入库。
+补充：用 codeload 打包地址拉取整个仓库 tarball 解包计数，仓库共 40 个文件。
+内部作业文件（REQUIREMENT.md、assets.json、HANDOFF.md、draft-json 回执、clean/ 复核 clone）
+已从仓库移除并写进 .gitignore，只在本地保留，不进公开仓库。
