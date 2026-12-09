@@ -1,7 +1,7 @@
 PASS S01 -> s01.json (errors=0, 队列 rq-9dd08ea3461c205f)
 [S01] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
-  OK  AC2-title-length: 标题长度 [18/17, 13/13, 13/13]（含标点/不含标点）两种口径均 <= 20
+  OK  AC2-title-length: 标题长度 [18/17/17, 13/13/13, 13/13/13]（码点含标点/码点不含标点/词）三口径均 <= 20
   OK  AC3-hook-coverage: S01 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 409 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
@@ -17,7 +17,7 @@ PASS S01 -> s01.json (errors=0, 队列 rq-9dd08ea3461c205f)
 PASS S02 -> s02.json (errors=0, 队列 rq-c8adb6559e0a6315)
 [S02] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
-  OK  AC2-title-length: 标题长度 [17/16, 12/12, 13/13]（含标点/不含标点）两种口径均 <= 20
+  OK  AC2-title-length: 标题长度 [17/16/16, 12/12/12, 13/13/13]（码点含标点/码点不含标点/词）三口径均 <= 20
   OK  AC3-hook-coverage: S02 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 401 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字
@@ -33,7 +33,7 @@ PASS S02 -> s02.json (errors=0, 队列 rq-c8adb6559e0a6315)
 PASS S03 -> s03.json (errors=0, 队列 rq-3ffa441822a33b1a)
 [S03] PASS
   OK  AC2-title-count: 标题候选 3 个, 与约束一致
-  OK  AC2-title-length: 标题长度 [18/17, 13/13, 13/13]（含标点/不含标点）两种口径均 <= 20
+  OK  AC2-title-length: 标题长度 [18/17/17, 13/13/13, 13/13/13]（码点含标点/码点不含标点/词）三口径均 <= 20
   OK  AC3-hook-coverage: S03 计算=[question,number,scene] 声明=[question,number,scene] 一致
   OK  body-length: 正文 411 字, 落在 300-800 字区间
   OK  body-points: 正文 5 个分点, 每点 <= 133 字

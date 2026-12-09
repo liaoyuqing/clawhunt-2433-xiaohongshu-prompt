@@ -1,9 +1,10 @@
 ============================= test session starts =============================
-collected 80 items
+collected 99 items
 
-tests\test_ac1_loader.py ...........                                     [ 13%]
-tests\test_ac2_postcheck.py ..............................               [ 51%]
-tests\test_ac3_hook_coverage.py .........................                [ 82%]
+tests\test_ac1_loader.py ...........                                     [ 11%]
+tests\test_ac2_postcheck.py ............................................ [ 55%]
+.....                                                                    [ 60%]
+tests\test_ac3_hook_coverage.py .........................                [ 85%]
 tests\test_ac4_no_url.py ..............                                  [100%]
 
-============================= 80 passed in 0.23s ==============================
+============================= 99 passed in 0.36s ==============================

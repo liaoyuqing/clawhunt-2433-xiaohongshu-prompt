@@ -49,12 +49,17 @@ OUTPUT_REQUIRED_KEYS: tuple[str, ...] = (
 
 INPUT_TYPES: tuple[str, ...] = ("string", "string[]", "number", "integer", "boolean")
 
-#: 标题字数的计数口径。both_* = 含标点与不含标点两种口径都要满足（取交集）。
+#: 标题字数的计数口径。
+#: all_of_* = 码点含标点 / 码点不含标点 / 词（ASCII 串算 1）三种口径都要满足（取最严）。
 COUNT_SCOPES: tuple[str, ...] = (
+    "all_of_with_punct_excl_punct_and_words",
     "both_with_and_without_punct",
     "with_punct",
     "without_punct",
 )
+
+#: 缺省口径：最严的三口径全满足。
+DEFAULT_TITLE_COUNT_SCOPE = "all_of_with_punct_excl_punct_and_words"
 
 #: front-matter 里允许出现的非必填字段。
 OPTIONAL_FIELDS: tuple[str, ...] = ("title", "notes", "changelog", "language")
@@ -91,8 +96,8 @@ class Constraints:
 
     title_candidates: int
     title_max_chars: int
-    #: 标题字数的计数口径。both_with_and_without_punct 表示含标点与不含标点
-    #: 两种口径都要满足（取交集），任一口径超限即判不通过。
+    #: 标题字数的计数口径。all_of_with_punct_excl_punct_and_words 表示
+    #: 码点含标点 / 码点不含标点 / 词三种口径都要满足，任一超限即判不通过。
     title_count_scope: str
     body_min_chars: int
     body_max_chars: int
@@ -522,8 +527,8 @@ def _parse_constraints(raw: Any, *, path: str) -> Constraints:
             path=path,
             code="invalid_field",
         )
-    # 标题字数口径：缺省按最严的「两种都满足」，显式声明时只接受合法取值。
-    scope = mapping.get("title_count_scope", "both_with_and_without_punct")
+    # 标题字数口径：缺省按最严的「三种都满足」，显式声明时只接受合法取值。
+    scope = mapping.get("title_count_scope", DEFAULT_TITLE_COUNT_SCOPE)
     if not isinstance(scope, str) or scope not in COUNT_SCOPES:
         raise TemplateError(
             f"constraints.title_count_scope 取值非法: {scope!r}，合法值: "

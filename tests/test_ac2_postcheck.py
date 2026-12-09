@@ -95,7 +95,7 @@ def test_reverse_title_with_punct_21_without_20_is_rejected(checker, good_draft)
 
 
 def test_reverse_title_both_scopes_over_20_is_rejected(checker, good_draft):
-    """反向对照（两种口径同时超限）：含标点与不含标点都 > 20。"""
+    """反向对照（码点两种口径同时超限）：含标点与不含标点都 > 20。"""
     broken = copy.deepcopy(good_draft)
     text = "会员空间平台年度活动现场直击回顾精彩瞬间继续" + "？"  # 22 汉字 + 1 问号
     assert rules.count_chars(text) == 23
@@ -123,20 +123,61 @@ def test_excluding_punct_never_exceeds_with_punct():
         assert rules.count_chars_excluding_punct(text) <= rules.count_chars(text)
 
 
-def test_title_length_message_reports_both_scopes(checker, persisted_outputs):
-    """通过时日志里必须同时给出两种口径的数，评审可自行复核。"""
+def test_title_length_message_reports_all_three_scopes(checker, persisted_outputs):
+    """通过时日志里必须同时给出三种口径的数，评审可自行复核。"""
     draft = NoteDraft.from_dict(persisted_outputs[0]["draft"])
     item = next(i for i in checker.check(draft).items if i.id == "AC2-title-length")
     assert item.ok
-    assert "含标点/不含标点" in item.msg
+    assert "码点含标点/码点不含标点/词" in item.msg
     assert len(item.detail["lengths_with_punct"]) == 3
     assert len(item.detail["lengths_without_punct"]) == 3
-    for w, wo in zip(
+    assert len(item.detail["lengths_words"]) == 3
+    for w, wo, wd in zip(
         item.detail["lengths_with_punct"],
         item.detail["lengths_without_punct"],
+        item.detail["lengths_words"],
         strict=True,
     ):
-        assert wo <= w <= 20
+        assert wd <= wo <= w <= 20
+
+
+@pytest.mark.parametrize(
+    "text",
+    ["20", "AI", "AIGC", "2026", "AI 大会", "3 个环节"],
+)
+def test_ascii_run_counts_as_one_word(text):
+    """词口径下连续 ASCII 字母数字串整体算 1（评审关注的 20 算 1、AI 算 1）。"""
+    assert rules.count_words_cjk(text) <= rules.count_chars_excluding_punct(text)
+
+
+def test_ascii_run_single_word_exact():
+    assert rules.count_words_cjk("20") == 1
+    assert rules.count_words_cjk("AI") == 1
+    assert rules.count_words_cjk("AIGC") == 1
+    assert rules.count_words_cjk("2026") == 1
+    # 码点口径下它们是 2/2/4/4 个字，这正是三种口径必须都判的原因
+    assert rules.count_chars("20") == 2
+    assert rules.count_chars("AI") == 2
+    assert rules.count_chars("AIGC") == 4
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "20 个环节讲清联合专场",
+        "AI 时代的下班后社交",
+        "三个环节讲清联合专场",
+        "会员空间平台的「年度」活动（第二场）",
+        "",
+    ],
+)
+def test_three_scope_ordering_invariant(text):
+    """三种口径的偏序：词 <= 码点不含标点 <= 码点含标点。"""
+    assert (
+        rules.count_words_cjk(text)
+        <= rules.count_chars_excluding_punct(text)
+        <= rules.count_chars(text)
+    )
 
 
 def test_reverse_title_count_not_three_is_rejected(checker, good_draft):
@@ -236,3 +277,89 @@ def test_reverse_published_instead_of_draft_is_rejected(checker, good_draft):
     broken.status = "published"
     report = checker.check(broken)
     assert "review-level" in _error_ids(report)
+
+def _title_draft(base, texts):
+    """把样例 draft 的标题换成给定文本，其余字段保持不变。"""
+    draft = copy.deepcopy(base)
+    for item, text in zip(draft["title_candidates"], texts, strict=True):
+        item["text"] = text
+    return draft
+
+
+def test_ascii_heavy_title_at_20_codepoints_passes(checker, persisted_outputs):
+    """码点含标点正好 20、词只有 14 的标题必须通过——不能因为口径保守而误杀。"""
+    base = persisted_outputs[0]["draft"]
+    texts = [
+        "2026 AIGC 会员空间平台联合专场分享",
+        "三个环节讲清联合专场",
+        "会员空间平台的年度活动",
+    ]
+    assert rules.count_chars(texts[0]) == 20
+    assert rules.count_words_cjk(texts[0]) == 14
+    draft = NoteDraft.from_dict(_title_draft(base, texts))
+    item = next(i for i in checker.check(draft).items if i.id == "AC2-title-length")
+    assert item.ok, item.msg
+    assert item.detail["lengths_with_punct"][0] == 20
+    assert item.detail["lengths_words"][0] == 14
+
+
+def test_ascii_heavy_title_at_21_codepoints_fails(checker, persisted_outputs):
+    """码点含标点 21、词 15 的标题必须报错——最严口径要卡住。"""
+    base = persisted_outputs[0]["draft"]
+    texts = [
+        "2026 AIGC 会员空间平台联合专场分享会",
+        "三个环节讲清联合专场",
+        "会员空间平台的年度活动",
+    ]
+    assert rules.count_chars(texts[0]) == 21
+    assert rules.count_words_cjk(texts[0]) == 15
+    draft = NoteDraft.from_dict(_title_draft(base, texts))
+    report = checker.check(draft)
+    assert "AC2-title-length" in _error_ids(report)
+
+
+def test_three_scope_conjunction_binds_on_codepoint_scope(checker, persisted_outputs, template):
+    """三口径取最严时，绑定的是码点含标点口径——词口径不会把上限放宽。
+
+    偏序恒有 words <= punct_excluded <= chars，所以「三种都满足」等价于
+    「码点含标点满足」。这里用一条词 14、码点 20 的标题把这件事钉住：
+    把上限压到 15 后它必须报错，且报错信息指出的是码点口径超限，
+    而不是因为词口径——避免把「多打了个口径」误当成「放宽了限制」。
+    """
+    base = persisted_outputs[0]["draft"]
+    texts = [
+        "2026 AIGC 会员空间平台联合专场分享",
+        "三个环节讲清联合专场",
+        "会员空间平台的年度活动",
+    ]
+    tight = copy.deepcopy(template)
+    object.__setattr__(tight.constraints, "title_max_chars", 15)
+    tight_checker = type(checker)(
+        tight,
+        allowed_hashtags=checker.allowed_hashtags,
+        activity_keywords=checker.activity_keywords,
+    )
+    item = next(
+        i
+        for i in tight_checker.check(NoteDraft.from_dict(_title_draft(base, texts))).items
+        if i.id == "AC2-title-length"
+    )
+    assert not item.ok
+    over = item.detail["violations"][0]["over"]
+    assert any("含标点" in o for o in over)
+    assert not any(o.startswith("词") for o in over)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "2026 AIGC 会员空间平台联合专场分享",
+        "AI 时代的下班后社交",
+        "三个环节讲清联合专场",
+        "会员空间平台的年度活动（第二场）",
+    ],
+)
+def test_word_scope_never_exceeds_codepoint_scope(text):
+    """词口径永远不高于码点口径，所以三口径合取不会比单看码点更严。"""
+    assert rules.count_words_cjk(text) <= rules.count_chars_excluding_punct(text)
+    assert rules.count_chars_excluding_punct(text) <= rules.count_chars(text)

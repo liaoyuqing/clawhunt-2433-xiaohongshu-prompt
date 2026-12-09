@@ -24,6 +24,13 @@ if TYPE_CHECKING:  # pragma: no cover - 仅供类型检查
     from app.pipeline import SampleResult
 
 
+ALL_OF_SCOPE = "all_of_with_punct_excl_punct_and_words"
+#: 判定时需要看「码点含标点」口径的取值集合。
+_CODEPOINT_SCOPES = (ALL_OF_SCOPE, "both_with_and_without_punct", "with_punct")
+#: 判定时需要看「码点不含标点」口径的取值集合。
+_CODEPOINT_EXCL_SCOPES = (ALL_OF_SCOPE, "both_with_and_without_punct", "without_punct")
+
+
 @dataclass
 class CheckItem:
     """一个检查项的结果。"""
@@ -182,29 +189,37 @@ class PostChecker:
         )
 
     def _check_title_length(self, draft: NoteDraft) -> CheckItem:
-        """标题字数按模板声明的口径判定，默认两种口径都要 <= 20。
+        """标题字数按模板声明的口径判定，默认三种口径都要 <= 20。
 
-        含标点口径 = 去空白后的字符数（标点计入），对应按字符截断的发布端；
-        不含标点口径 = 再去掉 Unicode P*/Z* 类别，对应中文写作习惯的字数。
-        两种口径取交集：任一口径超限即报错，避免因平台统计方式不同而踩线。
+        码点·含标点 = 去空白后的字符数（标点计入），对应按字符截断的发布端；
+        码点·不含标点 = 再去掉 Unicode P*/Z* 类别，对应多数编辑器的字数统计；
+        词·不含标点 = 连续 ASCII 字母/数字串整体算 1（"20"、"AI" 各算 1），
+        其余非空白非标点字符各算 1，对应中文语境下人对「多少字」的直觉。
+        三种口径取最严：任一口径超限即报错。之所以不挑一个宽松口径，是因为
+        发布端按哪种方式统计并不确定，取最严才能保证都不超限。
         """
         c = self.constraints
         scope = c.title_count_scope
-        candidates = draft.title_candidates
+        max_chars = c.title_max_chars
         with_punct: list[int] = []
         without_punct: list[int] = []
+        words: list[int] = []
         bad: list[dict[str, Any]] = []
-        for idx, item in enumerate(candidates):
+        for idx, item in enumerate(draft.title_candidates):
             text = str(item.get("text", ""))
             w = rules.count_chars(text)
             wo = rules.count_chars_excluding_punct(text)
+            wd = rules.count_words_cjk(text)
             with_punct.append(w)
             without_punct.append(wo)
+            words.append(wd)
             over: list[str] = []
-            if scope in ("both_with_and_without_punct", "with_punct") and w > c.title_max_chars:
+            if scope in _CODEPOINT_SCOPES and w > max_chars:
                 over.append(f"含标点 {w} 字")
-            if scope in ("both_with_and_without_punct", "without_punct") and wo > c.title_max_chars:
+            if scope in _CODEPOINT_EXCL_SCOPES and wo > max_chars:
                 over.append(f"不含标点 {wo} 字")
+            if scope == ALL_OF_SCOPE and wd > max_chars:
+                over.append(f"词 {wd} 个")
             if over:
                 bad.append(
                     {
@@ -212,37 +227,36 @@ class PostChecker:
                         "text": text,
                         "chars_with_punct": w,
                         "chars_without_punct": wo,
+                        "words": wd,
                         "over": over,
                     }
                 )
-        pairs = ", ".join(
-            f"{w}/{wo}" for w, wo in zip(with_punct, without_punct, strict=True)
+        triples = ", ".join(
+            f"{w}/{wo}/{wd}"
+            for w, wo, wd in zip(with_punct, without_punct, words, strict=True)
         )
         detail = {
             "lengths_with_punct": with_punct,
             "lengths_without_punct": without_punct,
+            "lengths_words": words,
             "scope": scope,
-            "max": c.title_max_chars,
+            "max": max_chars,
         }
         if bad:
             return CheckItem(
                 "AC2-title-length",
                 False,
-                f"有 {len(bad)} 个标题在声明口径下超过 {c.title_max_chars} 字: "
-                + "; ".join(
-                    f"[{b['index']}] " + "、".join(b["over"]) for b in bad
-                ),
+                f"有 {len(bad)} 个标题在声明口径下超过 {max_chars} 字: "
+                + "; ".join(f"[{b['index']}] " + "、".join(b["over"]) for b in bad),
                 {**detail, "violations": bad},
             )
-        if scope == "both_with_and_without_punct":
+        if scope == ALL_OF_SCOPE:
             msg = (
-                f"标题长度 [{pairs}]（含标点/不含标点）两种口径均 <= {c.title_max_chars}"
+                f"标题长度 [{triples}]（码点含标点/码点不含标点/词）"
+                f"三口径均 <= {max_chars}"
             )
         else:
-            msg = (
-                f"标题长度 [{pairs}]（含标点/不含标点），"
-                f"按口径 {scope} 判定均 <= {c.title_max_chars}"
-            )
+            msg = f"标题长度 [{triples}]，按口径 {scope} 判定均 <= {max_chars}"
         return CheckItem("AC2-title-length", True, msg, detail)
 
     def _check_hook_coverage(self, draft: NoteDraft) -> CheckItem:

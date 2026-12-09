@@ -21,6 +21,7 @@ HANDOFF.md
 draft-json-*.json
 precheck-*.json
 clean/
+clean6/
 clean2/
 clean3/
 clean4/

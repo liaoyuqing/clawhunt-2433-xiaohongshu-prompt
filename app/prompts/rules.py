@@ -9,13 +9,17 @@ constraints.hook_types 声明，本模块不内置任何疑问词或场景词，
 hook_evidence()/classify_hook() 只按传入的 HookRule 规格计算。
 
 术语口径（与 docs/WRITING-RULES.md 一致）：
-- 「字数」有两种口径，标题上限**两种都要满足**（取交集）：
-  - 含标点口径 count_chars()：去掉空白字符后的字符数，标点与符号计入。
+- 「字数」有三种口径，标题上限**三种都要满足**（取最严）：
+  - 码点·含标点 count_chars()：去掉空白后的字符数，标点与符号计入。
     对应「平台按字符数截断」的实现。
-  - 不含标点口径 count_chars_excluding_punct()：在上一口径基础上再排除
-    Unicode 的 P*（标点）与 Z*（分隔符）类别，对应「中文写作习惯里的字数」。
-  之所以两种都判：发布端到底按哪种口径算字数并不确定，取交集才能保证
-  不论平台按哪种方式统计都不超限。
+  - 码点·不含标点 count_chars_excluding_punct()：再排除 Unicode 的
+    P*（标点）与 Z*（分隔符），对应多数编辑器的字数统计。
+  - 词·不含标点 count_words_cjk()：连续 ASCII 字母/数字串整体算 1 个词
+    （"20"、"AI" 各算 1），其余非空白非标点字符各算 1。对应中文语境下
+    人读标题时的直觉，也是「20 字以内」最常被理解成的意思。
+  之所以三种都判：发布端按哪种口径统计并不确定，而三种口径对含 ASCII 串的
+  标题会给出不同答案（"20" 在码点口径是 2、在词口径是 1）。取最严才能保证
+  无论平台按哪种方式统计都不超限，也不必为了迎合某一种口径把标题压得过短。
 - 「emoji 数」= 文本中图形符号类码位出现的次数；变体选择符(FE0F)、
   连接符(200D)、肤色修饰符(1F3FB-1F3FF) 不单独计数，区域指示符两两合成一个。
 """
@@ -55,6 +59,34 @@ def count_chars_excluding_punct(text: str) -> int:
         for ch in text
         if not ch.isspace() and unicodedata.category(ch)[0] not in ("P", "Z")
     )
+
+
+#: ASCII 字母/数字串：在「词」口径下整体算 1 个词（"20"、"AI" 各算 1）。
+_ASCII_RUN = re.compile(r"[A-Za-z0-9]+")
+
+
+def count_words_cjk(text: str) -> int:
+    """词口径的字数（不含标点）。
+
+    连续的 ASCII 字母/数字串整体算 **1** 个词——"20"、"AI"、"AIGC"、"2026"
+    在中文语境里都是一个词，不是 2/2/4/4 个字；
+    其余非空白、非标点字符（汉字、emoji、全角字符等）各算 1；标点与空白不计。
+    这是人读标题时的直觉口径，也是「20 字以内」最常被理解成的意思。
+    """
+    total = 0
+    pos = 0
+    size = len(text)
+    while pos < size:
+        ch = text[pos]
+        if ch.isascii() and ch.isalnum():
+            pos += len(_ASCII_RUN.match(text, pos).group(0))
+            total += 1
+            continue
+        pos += 1
+        if ch.isspace() or unicodedata.category(ch)[0] in ("P", "Z"):
+            continue
+        total += 1
+    return total
 
 
 def count_spaces(text: str) -> int:
